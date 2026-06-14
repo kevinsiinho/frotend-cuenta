@@ -28,6 +28,8 @@ import introJs from 'intro.js';
 
 export class TarjetaPage implements OnInit {
 
+  private readonly colorBolsilloPorDefecto = '#027abb';
+
   public cardStates: boolean[] = [false, false];
   public id!:string;
   public item= new Items();
@@ -618,8 +620,8 @@ iniciarTour2() {
   }
 
   async ngOnInit() {
-     this.bolsillo.color="#027abb"
-     this.bolsilloEditar.color="#027abb"
+     this.bolsillo.color = this.colorBolsilloPorDefecto;
+     this.bolsilloEditar.color = this.colorBolsilloPorDefecto;
     this.loading = await this.loadingController.create({ message: '' });
     await this.loading.present();
 
@@ -941,41 +943,90 @@ async EditarBolsillo(bolsillo:Bolsillo) {
   /** Abre el menú de opciones del bolsillo por código (evita que el popover por trigger falle). */
   async openBolsilloMenu(bolsillo: Bolsillo, index: number): Promise<void> {
     if (this.item.estado) return;
+    const buttons: any[] = [
+      {
+        text: 'Editar bolsillo',
+        icon: 'create-outline',
+        handler: () => this.EditarBolsillo(bolsillo),
+      },
+    ];
+
+    if (this.item.estadohistorial) {
+      buttons.push({
+        text: 'Restar saldo total',
+        icon: 'wallet-outline',
+        handler: () => {
+          void this.confirmDepositoSaldoTotal(bolsillo);
+        },
+      });
+    }
+
+    buttons.push(
+      {
+        text: this.bolsilloActivo(bolsillo) ? 'Desactivar bolsillo' : 'Activar bolsillo',
+        icon: this.bolsilloActivo(bolsillo) ? 'eye-off-outline' : 'eye-outline',
+        handler: () => {
+          void this.toggleBolsilloActivo(bolsillo);
+        },
+      },
+      {
+        text: 'Eliminar depósitos',
+        icon: 'trash-outline',
+        handler: () => this.EliminarDepositos(bolsillo.id!),
+      },
+      {
+        text: 'Eliminar bolsillo',
+        icon: 'close-circle-outline',
+        role: 'destructive',
+        handler: () => this.EliminarItem(index),
+      },
+      {
+        text: 'Cancelar',
+        icon: 'close-outline',
+        role: 'cancel',
+      },
+    );
+
     const actionSheet = await this.actionSheetController.create({
       header: 'Opciones del bolsillo',
       cssClass: 'bolsillo-menu-actions',
+      buttons,
+    });
+    await actionSheet.present();
+  }
+
+  /** Depósito rápido del total del bolsillo (solo tarjetas con historial). */
+  async confirmDepositoSaldoTotal(bolsillo: Bolsillo): Promise<void> {
+    if (this.item.estado) return;
+    if (!this.bolsilloActivo(bolsillo)) {
+      await this.presentAlert('Este bolsillo está desactivado. Actívalo para depositar el saldo total.');
+      return;
+    }
+
+    const monto = Math.abs(this.totalInicialMasDepositos(bolsillo));
+    if (!monto || monto <= 0) {
+      await this.presentAlert('El bolsillo no tiene saldo total para depositar.');
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Restar saldo total',
+      message: `¿Deseas restar el saldo total de $${this.formatNumberMil(monto)}?`,
       buttons: [
+        { text: 'Cancelar', role: 'cancel' },
         {
-          text: 'Editar bolsillo',
-          icon: 'create-outline',
-          handler: () => this.EditarBolsillo(bolsillo),
-        },
-        {
-          text: this.bolsilloActivo(bolsillo) ? 'Desactivar bolsillo' : 'Activar bolsillo',
-          icon: this.bolsilloActivo(bolsillo) ? 'eye-off-outline' : 'eye-outline',
+          text: 'Restar',
+          cssClass: 'alert-button-restar',
           handler: () => {
-            void this.toggleBolsilloActivo(bolsillo);
+            this.deposito = new Depositos();
+            this.deposito.valor = monto;
+            this.deposito.comentario = 'Saldo total';
+            this.depositar(bolsillo, 'restar');
           },
-        },
-        {
-          text: 'Eliminar depósitos',
-          icon: 'trash-outline',
-          handler: () => this.EliminarDepositos(bolsillo.id!),
-        },
-        {
-          text: 'Eliminar bolsillo',
-          icon: 'close-circle-outline',
-          role: 'destructive',
-          handler: () => this.EliminarItem(index),
-        },
-        {
-          text: 'Cancelar',
-          icon: 'close-outline',
-          role: 'cancel',
         },
       ],
     });
-    await actionSheet.present();
+    await alert.present();
   }
 
 confirmEditar() {
@@ -1221,17 +1272,18 @@ RutaHistorial(){
       }
       this.depositoServices.Create(this.deposito).then((res)=>{
         if(res.status==200){
-
           bolsillo.depositos!.forEach((deposito) => {
             bolsillo.subtotal=bolsillo.subtotal+deposito.valor
           });
-        }
-        this.bolsilloService.Update(bolsillo).then(() => {
-          this.total();
-          // Actualizar totales sin volver a llamar Verificar() (evita logout)
-          this.refreshTotalsAfterDeposit();
+          this.bolsilloService.Update(bolsillo).then(() => {
+            this.deposito = new Depositos();
+            this.ngOnInit();
+          });
+        } else {
+          bolsillo.depositos = bolsillo.depositos!.filter(d => d !== this.deposito);
           this.deposito = new Depositos();
-        })
+          this.presentAlert('No se pudo guardar el depósito.');
+        }
       })
 
       //this.NewNotification("ha añadido un nuevo valor de $"+this.deposito.valor)
@@ -1331,21 +1383,26 @@ RutaHistorial(){
 @ViewChild('modal', { static: false }) modal!: IonModal;
 @ViewChild('modalEditar', { static: false }) modalEditar!: IonModal;
 
-initBolsillo() {
+private reiniciarBolsilloNuevo(): void {
   this.bolsillo = new Bolsillo();
+  this.bolsillo.color = this.colorBolsilloPorDefecto;
   if (this.item.estadohistorial) {
     this.bolsillo.Vinicial = true;
   }
 }
 
+initBolsillo() {
+  this.reiniciarBolsilloNuevo();
+}
+
 async openBolsilloModal() {
-  this.bolsillo = new Bolsillo();
+  this.reiniciarBolsilloNuevo();
   await this.modal.present();
 }
 
 cancel() {
   this.modal.dismiss(null, 'cancel');
-  this.bolsillo = new Bolsillo();
+  this.reiniciarBolsilloNuevo();
 }
 
 cancel2() {
@@ -1378,6 +1435,9 @@ FingresarValor2(){
   }
 
 confirm() {
+    if (!this.bolsillo.color) {
+      this.bolsillo.color = this.colorBolsilloPorDefecto;
+    }
     if(this.bolsillo.nombre!="" && this.bolsillo.color!=null){
       if (this.item.estadohistorial) {
         if (this.bolsillo.valor == null || Number(this.bolsillo.valor) < 1) {
@@ -1414,7 +1474,7 @@ confirm() {
 
   onWillDismiss(event: Event) {
     const ev = event as CustomEvent<OverlayEventDetail<string>>;
-    this.bolsillo = new Bolsillo();
+    this.reiniciarBolsilloNuevo();
     if (ev.detail.role === 'confirm') {
     }
   }
