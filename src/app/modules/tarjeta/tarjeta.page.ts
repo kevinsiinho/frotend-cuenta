@@ -966,6 +966,7 @@ async EditarBolsillo(bolsillo:Bolsillo) {
   copia.setValues(bolsillo);
   copia.depositos = bolsillo.depositos;
   copia.EstadoMeta = bolsillo.EstadoMeta === true || (bolsillo as any).estadoMeta === true;
+  delete (copia as any).estadoMeta;
   this.bolsilloEditar = copia;
   await this.modalEditar.present();
 }
@@ -976,8 +977,9 @@ async EditarBolsillo(bolsillo:Bolsillo) {
     for (const b of bolsillos) {
       const raw = b as Bolsillo & { estadoMeta?: boolean };
       b.EstadoMeta = b.EstadoMeta === true || raw.estadoMeta === true;
+      delete raw.estadoMeta;
       if (!b.EstadoMeta) {
-        b.valorMeta = b.valorMeta ?? undefined;
+        b.valorMeta = undefined;
       }
     }
   }
@@ -1165,13 +1167,15 @@ confirmEditar() {
     }
     this.bolsilloEditar.EstadoMeta = this.item.estadohistorial
       ? false
-      : Boolean(this.bolsilloEditar.EstadoMeta);
+      : this.bolsilloEditar.EstadoMeta === true;
+    delete (this.bolsilloEditar as any).estadoMeta;
     if (this.bolsilloEditar.EstadoMeta) {
       if (this.bolsilloEditar.valorMeta == null || Number(this.bolsilloEditar.valorMeta) < 1) {
         this.presentAlert("Ingresa el valor de la meta");
         return;
       }
     } else {
+      this.bolsilloEditar.EstadoMeta = false;
       this.bolsilloEditar.valorMeta = undefined;
     }
     this.bolsilloService.Update(this.bolsilloEditar).then((res)=>{
@@ -1586,13 +1590,15 @@ confirm() {
       }
       this.bolsillo.EstadoMeta = this.item.estadohistorial
         ? false
-        : Boolean(this.bolsillo.EstadoMeta);
+        : this.bolsillo.EstadoMeta === true;
+      delete (this.bolsillo as any).estadoMeta;
       if (this.bolsillo.EstadoMeta) {
         if (this.bolsillo.valorMeta == null || Number(this.bolsillo.valorMeta) < 1) {
           this.presentAlert("Ingresa el valor de la meta");
           return;
         }
       } else {
+        this.bolsillo.EstadoMeta = false;
         this.bolsillo.valorMeta = undefined;
       }
       this.bolsillo.subtotal=0;

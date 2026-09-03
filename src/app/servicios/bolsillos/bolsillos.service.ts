@@ -16,16 +16,25 @@ export class BolsillosService {
 
   constructor() { }
 
+  /** Payload válido para API: valorMeta siempre number (nunca null). */
+  private payloadBolsillo(bolsillo: Bolsillo): any {
+    const data: any = { ...bolsillo };
+    delete data.depositos;
+    delete data.estadoMeta;
+    data.EstadoMeta = bolsillo.EstadoMeta === true;
+    if (data.EstadoMeta) {
+      data.valorMeta = Number(bolsillo.valorMeta);
+    } else {
+      // El backend exige number; null provoca 422
+      data.valorMeta = 0;
+    }
+    return data;
+  }
+
   async Create(bolsillo:Bolsillo){
 
     const { value } = await Preferences.get({ key: 'token' });
-    const data: any = { ...bolsillo };
-    delete data.depositos;
-    data.EstadoMeta = bolsillo.EstadoMeta === true;
-    delete data.estadoMeta;
-    if (!data.EstadoMeta) {
-      data.valorMeta = null;
-    }
+    const data = this.payloadBolsillo(bolsillo);
     const options = {
       url: this.url+'/bolsillos',
       headers: { "Content-Type": "application/json",
@@ -66,14 +75,7 @@ export class BolsillosService {
 
   async Update(bolsillo:Bolsillo){
     const { value } = await Preferences.get({ key: 'token' });
-    const bolsillo2: any = { ...bolsillo };
-    delete bolsillo2.depositos;
-    // Asegurar nombre de campo del backend
-    bolsillo2.EstadoMeta = bolsillo.EstadoMeta === true || bolsillo2.estadoMeta === true;
-    delete bolsillo2.estadoMeta;
-    if (!bolsillo2.EstadoMeta) {
-      bolsillo2.valorMeta = null;
-    }
+    const bolsillo2 = this.payloadBolsillo(bolsillo);
 
     const options = {
       url: this.url+'/bolsillos/'+bolsillo.id,
