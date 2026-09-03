@@ -13,6 +13,9 @@ export class Bolsillo {
     idCreador!:string
     estado?: boolean
     ocultarBolsillo?: boolean
+    /** Debe coincidir con el backend (`EstadoMeta`). */
+    EstadoMeta?: boolean = false
+    valorMeta?: number
     depositos?:Depositos[]
     setValues(item:any){
       this.id=item.id
@@ -27,6 +30,8 @@ export class Bolsillo {
       this.idCreador=item.idCreador
       this.estado=item.estado
       this.ocultarBolsillo=item.ocultarBolsillo === true
+      this.EstadoMeta = item.EstadoMeta === true || item.estadoMeta === true
+      this.valorMeta=item.valorMeta
       this.depositos=item.depositos
     }
 }

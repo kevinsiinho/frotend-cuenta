@@ -228,6 +228,20 @@ ion-content {
   color: var(--ion-color-medium, #92949c);
 }
 
+.bolsillo-badge-meta {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #027abb;
+  background: rgba(2, 122, 187, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
 .bolsillo-card {
   width: 100%;
   margin: 0;

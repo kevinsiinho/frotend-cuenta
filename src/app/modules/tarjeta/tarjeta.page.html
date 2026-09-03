@@ -39,6 +39,7 @@
               <div class="bolsillo-title-row">
                 <ion-card-title class="bolsillo-title">{{bolsillo.nombre}}
                   <span class="bolsillo-badge-inactivo" *ngIf="!bolsilloActivo(bolsillo)">Desactivado</span>
+                  <span class="bolsillo-badge-meta" *ngIf="bolsilloTieneMeta(bolsillo)">Meta</span>
                 </ion-card-title>
                 <div class="bolsillo-actions">
                   <ion-button 
@@ -67,11 +68,11 @@
               <div class="bolsillo-values" *ngIf="bolsilloUsaValorInicial(bolsillo)">
                 <div class="value-row">
                   <span class="value-label">Saldo inicial</span>
-                  <span class="value-amount">${{formatNumberMil(bolsillo.valor)}}</span>
+                  <span class="value-amount">${{formatNumberMil(item.estadohistorial ? saldoInicialConPositivos(bolsillo) : bolsillo.valor)}}</span>
                 </div>
                 <div class="value-row">
                   <span class="value-label">Depósitos</span>
-                  <span class="value-amount">${{formatNumberMil(bolsillo.subtotal)}}</span>
+                  <span class="value-amount">${{formatNumberMil(item.estadohistorial ? depositosNegativos(bolsillo) : bolsillo.subtotal)}}</span>
                 </div>
                 <div class="value-row total-row">
                   <span class="value-label">Total</span>
@@ -244,6 +245,32 @@
             </ion-input>
           </ion-item>
 
+          <ion-item *ngIf="!item.estadohistorial" class="custom-form-item" lines="none">
+            <ion-icon name="flag-outline" slot="start" class="custom-icon"></ion-icon>
+            <ion-label>
+              <h3 class="custom-label-text">Meta de ahorro</h3>
+              <p class="custom-label-desc">Habilitar este bolsillo como una meta</p>
+            </ion-label>
+            <ion-toggle
+              [(ngModel)]="bolsillo.EstadoMeta"
+              [enableOnOffLabels]="true"
+              color="primary">
+            </ion-toggle>
+          </ion-item>
+
+          <ion-item *ngIf="!item.estadohistorial && bolsillo.EstadoMeta === true" class="custom-form-item" lines="none">
+            <ion-label position="stacked" class="custom-label">
+              <ion-icon name="trophy-outline"></ion-icon>
+              Valor de la meta
+            </ion-label>
+            <ion-input
+              type="number"
+              placeholder="Ingresa el valor de la meta"
+              [(ngModel)]="bolsillo.valorMeta"
+              class="custom-input">
+            </ion-input>
+          </ion-item>
+
           <ion-item class="custom-form-item color-picker-item" lines="none">
             <ion-label position="stacked" class="custom-label">
               <ion-icon name="color-palette-outline"></ion-icon>
@@ -319,6 +346,32 @@
               type="number"
               placeholder="Ingresa el saldo inicial"
               [(ngModel)]="bolsilloEditar.valor"
+              class="custom-input">
+            </ion-input>
+          </ion-item>
+
+          <ion-item *ngIf="!item.estadohistorial" class="custom-form-item" lines="none">
+            <ion-icon name="flag-outline" slot="start" class="custom-icon"></ion-icon>
+            <ion-label>
+              <h3 class="custom-label-text">Meta de ahorro</h3>
+              <p class="custom-label-desc">Habilitar este bolsillo como una meta</p>
+            </ion-label>
+            <ion-toggle
+              [(ngModel)]="bolsilloEditar.EstadoMeta"
+              [enableOnOffLabels]="true"
+              color="primary">
+            </ion-toggle>
+          </ion-item>
+
+          <ion-item *ngIf="!item.estadohistorial && bolsilloEditar.EstadoMeta === true" class="custom-form-item" lines="none">
+            <ion-label position="stacked" class="custom-label">
+              <ion-icon name="trophy-outline"></ion-icon>
+              Valor de la meta
+            </ion-label>
+            <ion-input
+              type="number"
+              placeholder="Ingresa el valor de la meta"
+              [(ngModel)]="bolsilloEditar.valorMeta"
               class="custom-input">
             </ion-input>
           </ion-item>

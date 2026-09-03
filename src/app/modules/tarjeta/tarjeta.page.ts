@@ -655,7 +655,8 @@ iniciarTour2() {
         this.bolsilloEditar.Vinicial = false;
       }
       this.item.bolsillos = await this.bolsilloService.allbolsillo(this.id);
-      
+      this.normalizarMetasBolsillos(this.item.bolsillos);
+
       this.item.bolsillos!.sort((a, b) => {
         return a.posicion - b.posicion;
       });
@@ -808,6 +809,31 @@ ActualizarUltimaVez(){
     return (Number.isNaN(v) ? 0 : v) + (Number.isNaN(s) ? 0 : s);
   }
 
+  /**
+   * Saldo inicial visible en tarjetas con historial:
+   * saldo base (`valor`) + todos los depósitos positivos del bolsillo.
+   * Al cerrar el período los depósitos se vacían y vuelve al saldo base.
+   */
+  saldoInicialConPositivos(b: Bolsillo): number {
+    const base = Number(b.valor ?? 0);
+    let positivos = 0;
+    for (const d of b.depositos || []) {
+      const v = Number(d.valor ?? 0);
+      if (!Number.isNaN(v) && v > 0) positivos += v;
+    }
+    return (Number.isNaN(base) ? 0 : base) + positivos;
+  }
+
+  /** Suma solo depósitos negativos (egresos / restas) del bolsillo. */
+  depositosNegativos(b: Bolsillo): number {
+    let neg = 0;
+    for (const d of b.depositos || []) {
+      const v = Number(d.valor ?? 0);
+      if (!Number.isNaN(v) && v < 0) neg += v;
+    }
+    return neg;
+  }
+
   get masDeUnBolsillo(): boolean {
     return (this.item.bolsillos?.length ?? 0) > 1;
   }
@@ -936,9 +962,36 @@ this.link.navigate(['/editar-tarjeta/',this.id])
 }
 
 async EditarBolsillo(bolsillo:Bolsillo) {
-  this.bolsilloEditar=bolsillo
+  const copia = new Bolsillo();
+  copia.setValues(bolsillo);
+  copia.depositos = bolsillo.depositos;
+  copia.EstadoMeta = bolsillo.EstadoMeta === true || (bolsillo as any).estadoMeta === true;
+  this.bolsilloEditar = copia;
   await this.modalEditar.present();
 }
+
+  /** Unifica EstadoMeta / estadoMeta tras cargar desde API. */
+  private normalizarMetasBolsillos(bolsillos: Bolsillo[] | undefined | null): void {
+    if (!bolsillos?.length) return;
+    for (const b of bolsillos) {
+      const raw = b as Bolsillo & { estadoMeta?: boolean };
+      b.EstadoMeta = b.EstadoMeta === true || raw.estadoMeta === true;
+      if (!b.EstadoMeta) {
+        b.valorMeta = b.valorMeta ?? undefined;
+      }
+    }
+  }
+
+  bolsilloTieneMeta(b: Bolsillo | undefined | null): boolean {
+    if (!b || this.item.estadohistorial) return false;
+    const meta = Number(b.valorMeta ?? 0);
+    return b.EstadoMeta === true && !Number.isNaN(meta) && meta > 0;
+  }
+
+  irGraficoMeta(bolsillo: Bolsillo): void {
+    if (!bolsillo?.id) return;
+    this.link.navigate(['tabs/tab2/tarjeta/bolsillo/grafico-meta', bolsillo.id]);
+  }
 
   /** Abre el menú de opciones del bolsillo por código (evita que el popover por trigger falle). */
   async openBolsilloMenu(bolsillo: Bolsillo, index: number): Promise<void> {
@@ -951,14 +1004,31 @@ async EditarBolsillo(bolsillo:Bolsillo) {
       },
     ];
 
-    if (this.item.estadohistorial) {
+    if (this.bolsilloTieneMeta(bolsillo)) {
       buttons.push({
-        text: 'Restar saldo total',
-        icon: 'wallet-outline',
-        handler: () => {
-          void this.confirmDepositoSaldoTotal(bolsillo);
-        },
+        text: 'Ver gráfico de meta',
+        icon: 'stats-chart-outline',
+        handler: () => this.irGraficoMeta(bolsillo),
       });
+    }
+
+    if (this.item.estadohistorial) {
+      buttons.push(
+        {
+          text: 'Saldo extra',
+          icon: 'add-circle-outline',
+          handler: () => {
+            void this.confirmSaldoExtra(bolsillo);
+          },
+        },
+        {
+          text: 'Restar saldo total',
+          icon: 'wallet-outline',
+          handler: () => {
+            void this.confirmDepositoSaldoTotal(bolsillo);
+          },
+        },
+      );
     }
 
     buttons.push(
@@ -1029,6 +1099,55 @@ async EditarBolsillo(bolsillo:Bolsillo) {
     await alert.present();
   }
 
+  /** Suma un depósito positivo ocasional (solo tarjetas con historial). */
+  async confirmSaldoExtra(bolsillo: Bolsillo): Promise<void> {
+    if (this.item.estado) return;
+    if (!this.item.estadohistorial) return;
+    if (!this.bolsilloActivo(bolsillo)) {
+      await this.presentAlert('Este bolsillo está desactivado. Actívalo para agregar saldo extra.');
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Saldo extra',
+      message: 'Se suma al saldo inicial de este período. Al cerrar el historial vuelve al saldo base.',
+      inputs: [
+        {
+          name: 'valor',
+          type: 'number',
+          placeholder: 'Valor',
+          min: 0.01,
+        },
+        {
+          name: 'comentario',
+          type: 'text',
+          placeholder: 'Comentario (opcional)',
+          attributes: { maxlength: 40 },
+        },
+      ],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Sumar',
+          cssClass: 'alert-button-agregar',
+          handler: (data: any) => {
+            const valor = parseFloat(data?.valor);
+            if (!valor || valor <= 0) {
+              this.presentAlert('Debes ingresar un valor válido.');
+              return false;
+            }
+            this.deposito = new Depositos();
+            this.deposito.valor = valor;
+            this.deposito.comentario = (data?.comentario || '').trim() || 'Saldo extra';
+            this.depositar(bolsillo, 'sumar');
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
 confirmEditar() {
   if(this.bolsilloEditar.nombre!="" && this.bolsilloEditar.color!=null){
     if (this.item.estadohistorial) {
@@ -1043,6 +1162,17 @@ confirmEditar() {
         this.presentAlert("Ingresa el saldo inicial");
         return;
       }
+    }
+    this.bolsilloEditar.EstadoMeta = this.item.estadohistorial
+      ? false
+      : Boolean(this.bolsilloEditar.EstadoMeta);
+    if (this.bolsilloEditar.EstadoMeta) {
+      if (this.bolsilloEditar.valorMeta == null || Number(this.bolsilloEditar.valorMeta) < 1) {
+        this.presentAlert("Ingresa el valor de la meta");
+        return;
+      }
+    } else {
+      this.bolsilloEditar.valorMeta = undefined;
     }
     this.bolsilloService.Update(this.bolsilloEditar).then((res)=>{
       if(res===204){
@@ -1386,6 +1516,8 @@ RutaHistorial(){
 private reiniciarBolsilloNuevo(): void {
   this.bolsillo = new Bolsillo();
   this.bolsillo.color = this.colorBolsilloPorDefecto;
+  this.bolsillo.EstadoMeta = false;
+  this.bolsillo.valorMeta = undefined;
   if (this.item.estadohistorial) {
     this.bolsillo.Vinicial = true;
   }
@@ -1451,6 +1583,17 @@ confirm() {
           this.presentAlert("Ingresa el saldo inicial");
           return;
         }
+      }
+      this.bolsillo.EstadoMeta = this.item.estadohistorial
+        ? false
+        : Boolean(this.bolsillo.EstadoMeta);
+      if (this.bolsillo.EstadoMeta) {
+        if (this.bolsillo.valorMeta == null || Number(this.bolsillo.valorMeta) < 1) {
+          this.presentAlert("Ingresa el valor de la meta");
+          return;
+        }
+      } else {
+        this.bolsillo.valorMeta = undefined;
       }
       this.bolsillo.subtotal=0;
       this.bolsillo.ocultarBolsillo = false;

@@ -19,12 +19,19 @@ export class BolsillosService {
   async Create(bolsillo:Bolsillo){
 
     const { value } = await Preferences.get({ key: 'token' });
+    const data: any = { ...bolsillo };
+    delete data.depositos;
+    data.EstadoMeta = bolsillo.EstadoMeta === true;
+    delete data.estadoMeta;
+    if (!data.EstadoMeta) {
+      data.valorMeta = null;
+    }
     const options = {
       url: this.url+'/bolsillos',
       headers: { "Content-Type": "application/json",
       "Authorization": 'Bearer ' + value
       },
-      data: bolsillo
+      data
       };
     const response: HttpResponse = await CapacitorHttp.post(options);
     return response
@@ -59,8 +66,14 @@ export class BolsillosService {
 
   async Update(bolsillo:Bolsillo){
     const { value } = await Preferences.get({ key: 'token' });
-    const bolsillo2 = { ...bolsillo };
+    const bolsillo2: any = { ...bolsillo };
     delete bolsillo2.depositos;
+    // Asegurar nombre de campo del backend
+    bolsillo2.EstadoMeta = bolsillo.EstadoMeta === true || bolsillo2.estadoMeta === true;
+    delete bolsillo2.estadoMeta;
+    if (!bolsillo2.EstadoMeta) {
+      bolsillo2.valorMeta = null;
+    }
 
     const options = {
       url: this.url+'/bolsillos/'+bolsillo.id,

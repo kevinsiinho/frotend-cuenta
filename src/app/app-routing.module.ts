@@ -74,7 +74,16 @@ const routes: Routes = [
   {
     path: 'tarjeta/historial/:id',
     loadChildren: () => import('./modules/historial/historial.module').then( m => m.HistorialPageModule)
+  },
+  {
+    path: 'tabs/tab2/tarjeta/bolsillo/grafico-meta/:id',
+    loadChildren: () => import('./modules/grafico-meta/grafico-meta.module').then( m => m.GraficoMetaPageModule)
+  },
+  {
+    path: 'grafico-meta',
+    loadChildren: () => import('./modules/grafico-meta/grafico-meta.module').then( m => m.GraficoMetaPageModule)
   }
+
 
 ];
 @NgModule({
