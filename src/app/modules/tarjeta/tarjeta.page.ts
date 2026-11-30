@@ -655,7 +655,8 @@ iniciarTour2() {
         this.bolsilloEditar.Vinicial = false;
       }
       this.item.bolsillos = await this.bolsilloService.allbolsillo(this.id);
-      
+      this.normalizarMetasBolsillos(this.item.bolsillos);
+
       this.item.bolsillos!.sort((a, b) => {
         return a.posicion - b.posicion;
       });
@@ -975,9 +976,38 @@ this.link.navigate(['/editar-tarjeta/',this.id])
 }
 
 async EditarBolsillo(bolsillo:Bolsillo) {
-  this.bolsilloEditar=bolsillo
+  const copia = new Bolsillo();
+  copia.setValues(bolsillo);
+  copia.depositos = bolsillo.depositos;
+  copia.EstadoMeta = bolsillo.EstadoMeta === true || (bolsillo as any).estadoMeta === true;
+  delete (copia as any).estadoMeta;
+  this.bolsilloEditar = copia;
   await this.modalEditar.present();
 }
+
+  /** Unifica EstadoMeta / estadoMeta tras cargar desde API. */
+  private normalizarMetasBolsillos(bolsillos: Bolsillo[] | undefined | null): void {
+    if (!bolsillos?.length) return;
+    for (const b of bolsillos) {
+      const raw = b as Bolsillo & { estadoMeta?: boolean };
+      b.EstadoMeta = b.EstadoMeta === true || raw.estadoMeta === true;
+      delete raw.estadoMeta;
+      if (!b.EstadoMeta) {
+        b.valorMeta = undefined;
+      }
+    }
+  }
+
+  bolsilloTieneMeta(b: Bolsillo | undefined | null): boolean {
+    if (!b || this.item.estadohistorial) return false;
+    const meta = Number(b.valorMeta ?? 0);
+    return b.EstadoMeta === true && !Number.isNaN(meta) && meta > 0;
+  }
+
+  irGraficoMeta(bolsillo: Bolsillo): void {
+    if (!bolsillo?.id) return;
+    this.link.navigate(['tabs/tab2/tarjeta/bolsillo/grafico-meta', bolsillo.id]);
+  }
 
   /** Abre el menú de opciones del bolsillo por código (evita que el popover por trigger falle). */
   async openBolsilloMenu(bolsillo: Bolsillo, index: number): Promise<void> {
@@ -989,6 +1019,14 @@ async EditarBolsillo(bolsillo:Bolsillo) {
         handler: () => this.EditarBolsillo(bolsillo),
       },
     ];
+
+    if (this.bolsilloTieneMeta(bolsillo)) {
+      buttons.push({
+        text: 'Ver gráfico de meta',
+        icon: 'stats-chart-outline',
+        handler: () => this.irGraficoMeta(bolsillo),
+      });
+    }
 
     if (this.item.estadohistorial) {
       buttons.push({
@@ -1082,6 +1120,19 @@ confirmEditar() {
         this.presentAlert("Ingresa el saldo inicial");
         return;
       }
+    }
+    this.bolsilloEditar.EstadoMeta = this.item.estadohistorial
+      ? false
+      : this.bolsilloEditar.EstadoMeta === true;
+    delete (this.bolsilloEditar as any).estadoMeta;
+    if (this.bolsilloEditar.EstadoMeta) {
+      if (this.bolsilloEditar.valorMeta == null || Number(this.bolsilloEditar.valorMeta) < 1) {
+        this.presentAlert("Ingresa el valor de la meta");
+        return;
+      }
+    } else {
+      this.bolsilloEditar.EstadoMeta = false;
+      this.bolsilloEditar.valorMeta = undefined;
     }
     this.bolsilloService.Update(this.bolsilloEditar).then((res)=>{
       if(res===204){
@@ -1425,6 +1476,8 @@ RutaHistorial(){
 private reiniciarBolsilloNuevo(): void {
   this.bolsillo = new Bolsillo();
   this.bolsillo.color = this.colorBolsilloPorDefecto;
+  this.bolsillo.EstadoMeta = false;
+  this.bolsillo.valorMeta = undefined;
   if (this.item.estadohistorial) {
     this.bolsillo.Vinicial = true;
   }
@@ -1490,6 +1543,19 @@ confirm() {
           this.presentAlert("Ingresa el saldo inicial");
           return;
         }
+      }
+      this.bolsillo.EstadoMeta = this.item.estadohistorial
+        ? false
+        : this.bolsillo.EstadoMeta === true;
+      delete (this.bolsillo as any).estadoMeta;
+      if (this.bolsillo.EstadoMeta) {
+        if (this.bolsillo.valorMeta == null || Number(this.bolsillo.valorMeta) < 1) {
+          this.presentAlert("Ingresa el valor de la meta");
+          return;
+        }
+      } else {
+        this.bolsillo.EstadoMeta = false;
+        this.bolsillo.valorMeta = undefined;
       }
       this.bolsillo.subtotal=0;
       this.bolsillo.ocultarBolsillo = false;

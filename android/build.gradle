@@ -27,3 +27,29 @@ allprojects {
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
+
+// En Windows, las carpetas build a veces quedan como solo lectura y Gradle no puede borrarlas.
+allprojects { project ->
+    project.tasks.withType(Delete).configureEach { deleteTask ->
+        deleteTask.doFirst {
+            if (!System.getProperty('os.name').toLowerCase().contains('windows')) {
+                return
+            }
+            deleteTask.delete.each { target ->
+                def targetFile = target instanceof File ? target : project.file(target)
+                if (!targetFile.exists()) {
+                    return
+                }
+                targetFile.setWritable(true)
+                if (targetFile.directory) {
+                    targetFile.eachFileRecurse { child ->
+                        try {
+                            child.setWritable(true)
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
