@@ -4,6 +4,7 @@ import { User } from '../clases/user/user';
 import { Router } from '@angular/router';
 import { LoadingController } from '@ionic/angular';
 import { UserService } from '../servicios/user/user.service';
+import { TemaPreferencia, TemaService } from '../servicios/tema/tema.service';
 
 @Component({
   selector: 'app-tab3',
@@ -14,12 +15,19 @@ export class Tab3Page implements OnInit {
 
   public user= new User()
   public isLoading = true;
-  public ver=false
+  public temaPreferencia: TemaPreferencia = 'system';
+
+  public readonly opcionesTema: { value: TemaPreferencia; label: string; icon: string }[] = [
+    { value: 'system', label: 'Sistema', icon: 'phone-portrait-outline' },
+    { value: 'light', label: 'Claro', icon: 'sunny-outline' },
+    { value: 'dark', label: 'Noche', icon: 'moon-outline' },
+  ];
 
   constructor(
     public userService: UserService,
     public link:Router,
     private loadingController: LoadingController,
+    private temaService: TemaService,
    ) {}
 
 
@@ -32,6 +40,7 @@ export class Tab3Page implements OnInit {
     ]
 
   async ngOnInit() {
+    this.temaPreferencia = this.temaService.preferencia;
 
     const loading = await this.loadingController.create({
       message: 'Cargando...',
@@ -63,13 +72,9 @@ export class Tab3Page implements OnInit {
       this.link.navigate(['/login'])
     }
 
-async VerGuia(){
-      this.ver=!this.ver
-      if(this.ver){
-         localStorage.setItem('tourNuevaTarjeta', 'false');
-         localStorage.setItem('tourbolsillo', 'false');
-         localStorage.setItem('tourConfigTarjeta', 'false');
-      }
-    }
+  async cambiarTema(pref: TemaPreferencia): Promise<void> {
+    this.temaPreferencia = pref;
+    await this.temaService.setPreferencia(pref);
+  }
 
 }

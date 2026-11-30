@@ -94,30 +94,37 @@
         </ion-item>
       </div>
 
+      <!-- Apariencia -->
+      <div class="options-section theme-section">
+        <div class="theme-heading">
+          <ion-icon name="contrast-outline"></ion-icon>
+          <div>
+            <div class="option-name">Apariencia</div>
+            <div class="option-desc">Claro, noche o igual que el sistema</div>
+          </div>
+        </div>
+        <div class="theme-chips">
+          <button
+            type="button"
+            class="theme-chip"
+            *ngFor="let opt of opcionesTema"
+            [class.active]="temaPreferencia === opt.value"
+            (click)="cambiarTema(opt.value)">
+            <ion-icon [name]="opt.icon"></ion-icon>
+            <span>{{ opt.label }}</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Opciones adicionales -->
       <div class="options-section">
-        <div class="option-item">
-          <ion-item lines="none" class="toggle-item">
-            <ion-icon name="analytics-outline" slot="start" class="option-icon"></ion-icon>
-            <ion-label>
-              <div class="option-name">Activar guía</div>
-              <div class="option-desc">Muestra las guías de uso en la aplicación</div>
-            </ion-label>
-            <ion-toggle 
-              [enableOnOffLabels]="true" 
-              (ionChange)="VerGuia()"
-              color="primary">
-            </ion-toggle>
-          </ion-item>
-        </div>
-
         <div class="version-item">
           <ion-item lines="none">
             <ion-icon name="information-circle-outline" slot="start" class="version-icon"></ion-icon>
             <ion-label>
               <div class="version-label">Versión de la aplicación</div>
             </ion-label>
-            <div slot="end" class="version-value">2.5</div>
+            <div slot="end" class="version-value">3.0</div>
           </ion-item>
         </div>
       </div>

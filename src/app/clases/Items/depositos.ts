@@ -9,6 +9,8 @@ export class Depositos {
   id?:string
   creado?:Date
   estado?:string
+  /** URL del comprobante (Cloudinary u otra). */
+  urlImagen?: string
   setValues(item:any){
     this.valor=item.valor;
     this.fecha=item.fecha;
@@ -19,5 +21,6 @@ export class Depositos {
     this.id=item.id
     this.creado=item.creado
     this.estado=item.estado
+    this.urlImagen=item.urlImagen
   }
 }

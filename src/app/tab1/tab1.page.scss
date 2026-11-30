@@ -19,7 +19,7 @@ ion-header {
     z-index: -1;
   }
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-background-color, #1f1f1f);
     border-bottom-color: var(--ion-border-color, rgba(255, 255, 255, 0.1));
   }
@@ -38,7 +38,7 @@ ion-header {
     font-weight: 600;
     color: var(--ion-text-color, #212529);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-text-color, #ffffff);
     }
   }
@@ -59,7 +59,7 @@ ion-content {
   --padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
   --background: var(--ion-background-color, #f5f7fa);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-background-color, #121212);
   }
   
@@ -92,7 +92,7 @@ ion-content {
     font-size: 20px;
     color: $principal-color;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-color-primary, #428cff);
     }
   }
@@ -103,7 +103,7 @@ ion-content {
     margin: 0;
     color: var(--ion-text-color, #212529);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-text-color, #ffffff);
     }
   }
@@ -116,7 +116,7 @@ ion-content {
   padding: 24px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: var(--ion-item-background, #1e1e1e);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   }
@@ -145,7 +145,7 @@ ion-content {
   color: var(--ion-text-color, #212529);
   margin-bottom: 4px;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     color: var(--ion-text-color, #ffffff);
   }
   
@@ -153,7 +153,7 @@ ion-content {
     font-size: 20px;
     color: $principal-color;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-color-primary, #428cff);
     }
   }
@@ -183,7 +183,7 @@ ion-content {
   border: 2px solid transparent;
   transition: all 0.2s ease;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-item-background, #2a2a2a);
     --color: var(--ion-text-color, #ffffff);
   }
@@ -194,7 +194,7 @@ ion-content {
     border-color: $principal-color;
     box-shadow: 0 0 0 3px rgba(2, 122, 187, 0.1);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       --background: var(--ion-item-background, #333333);
       border-color: var(--ion-color-primary, #428cff);
       box-shadow: 0 0 0 3px rgba(66, 140, 255, 0.15);
@@ -215,7 +215,7 @@ ion-content {
   transition: all 0.2s ease;
   min-height: 50px;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-item-background, #2a2a2a);
     --color: var(--ion-text-color, #ffffff);
   }
@@ -226,7 +226,7 @@ ion-content {
     border-color: $principal-color;
     box-shadow: 0 0 0 3px rgba(2, 122, 187, 0.1);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       --background: var(--ion-item-background, #333333);
       border-color: var(--ion-color-primary, #428cff);
       box-shadow: 0 0 0 3px rgba(66, 140, 255, 0.15);
@@ -245,7 +245,7 @@ ion-content {
   border: 2px solid transparent;
   transition: all 0.2s ease;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: var(--ion-item-background, #2a2a2a);
   }
   
@@ -258,7 +258,7 @@ ion-content {
   &:not(.disabled):hover {
     border-color: $principal-color;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       border-color: var(--ion-color-primary, #428cff);
     }
   }
@@ -308,7 +308,7 @@ ion-content {
   border: 3px solid var(--ion-border-color, rgba(0, 0, 0, 0.1));
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     border-color: var(--ion-border-color, rgba(255, 255, 255, 0.2));
   }
 }
@@ -319,7 +319,7 @@ ion-content {
   font-family: 'Courier New', monospace;
   color: var(--ion-text-color, #424242);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     color: var(--ion-text-color, #b0b0b0);
   }
 }
@@ -330,7 +330,7 @@ ion-content {
   padding-top: 24px;
   border-top: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.1));
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     border-top-color: var(--ion-border-color, rgba(255, 255, 255, 0.1));
   }
 }
@@ -341,7 +341,7 @@ ion-content {
   color: var(--ion-text-color, #212529);
   margin: 0 0 4px 0;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     color: var(--ion-text-color, #ffffff);
   }
 }
@@ -360,7 +360,7 @@ ion-content {
   border: 2px solid transparent;
   transition: all 0.2s ease;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: var(--ion-item-background, #2a2a2a);
   }
   
@@ -374,7 +374,7 @@ ion-content {
     border-color: $principal-color;
     background: var(--ion-item-background, #f0f0f0);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       border-color: var(--ion-color-primary, #428cff);
       background: var(--ion-item-background, #333333);
     }
@@ -399,7 +399,7 @@ ion-content {
     color: $principal-color;
     flex-shrink: 0;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-color-primary, #428cff);
     }
   }
@@ -411,7 +411,7 @@ ion-content {
   color: var(--ion-text-color, #212529);
   margin-bottom: 4px;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     color: var(--ion-text-color, #ffffff);
   }
 }
@@ -433,7 +433,7 @@ ion-content {
   border-left: 4px solid $principal-color;
   margin-top: 16px;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: rgba(var(--ion-color-primary-rgb, 66, 140, 255), 0.15);
     border-left-color: var(--ion-color-primary, #428cff);
   }
@@ -444,7 +444,7 @@ ion-content {
     margin-top: 2px;
     flex-shrink: 0;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-color-primary, #428cff);
     }
   }
@@ -456,7 +456,7 @@ ion-content {
     color: var(--ion-text-color, #212529);
     margin-bottom: 4px;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-text-color, #ffffff);
     }
   }
@@ -467,7 +467,7 @@ ion-content {
     line-height: 1.5;
     color: var(--ion-text-color, #424242);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-text-color, #b0b0b0);
     }
   }
@@ -479,7 +479,7 @@ ion-content {
   padding-top: 24px;
   border-top: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.1));
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     border-top-color: var(--ion-border-color, rgba(255, 255, 255, 0.1));
   }
 }
@@ -499,7 +499,7 @@ ion-content {
   transition: all 0.3s ease;
   height: 52px;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-color-primary, #428cff);
     --background-activated: var(--ion-color-primary, #428cff);
     --background-hover: var(--ion-color-primary, #428cff);
@@ -510,7 +510,7 @@ ion-content {
     box-shadow: 0 6px 20px rgba(2, 122, 187, 0.4);
     transform: translateY(-1px);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       box-shadow: 0 6px 20px rgba(66, 140, 255, 0.4);
     }
   }
@@ -536,7 +536,7 @@ ion-content {
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: var(--ion-item-background, #1e1e1e);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
@@ -570,7 +570,7 @@ ion-content {
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
   }
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     
     &:hover {
@@ -663,7 +663,7 @@ ion-content {
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: var(--ion-item-background, #1e1e1e);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }

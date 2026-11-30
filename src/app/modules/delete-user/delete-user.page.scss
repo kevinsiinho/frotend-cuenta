@@ -19,7 +19,7 @@ ion-header {
     z-index: -1;
   }
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-background-color, #1f1f1f);
     border-bottom-color: var(--ion-border-color, rgba(255, 255, 255, 0.1));
   }
@@ -35,7 +35,7 @@ ion-header {
 .back-button {
   --color: var(--ion-text-color, #212529);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --color: var(--ion-text-color, #ffffff);
   }
 }
@@ -46,7 +46,7 @@ ion-header {
     font-weight: 600;
     color: var(--ion-text-color, #212529);
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-text-color, #ffffff);
     }
   }
@@ -64,7 +64,7 @@ ion-content {
     padding-top: env(safe-area-inset-top);
   }
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --background: var(--ion-background-color, #121212);
   }
   
@@ -88,7 +88,7 @@ ion-content {
   box-shadow: 0 4px 20px rgba(235, 68, 90, 0.15);
   border: 2px solid rgba(235, 68, 90, 0.2);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: var(--ion-item-background, #1e1e1e);
     box-shadow: 0 4px 20px rgba(235, 68, 90, 0.25);
     border-color: rgba(235, 68, 90, 0.3);
@@ -135,7 +135,7 @@ ion-content {
   text-align: center;
   margin: 0 0 24px 0;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     color: var(--ion-text-color, #ffffff);
   }
   
@@ -161,7 +161,7 @@ ion-content {
       border-bottom: none;
     }
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       border-bottom-color: var(--ion-border-color, rgba(255, 255, 255, 0.05));
     }
     
@@ -177,7 +177,7 @@ ion-content {
       line-height: 1.5;
       color: var(--ion-text-color, #212529);
       
-      @media (prefers-color-scheme: dark) {
+      html.ion-palette-dark & {
         color: var(--ion-text-color, #ffffff);
       }
     }
@@ -190,7 +190,7 @@ ion-content {
   padding: 16px;
   border-left: 4px solid var(--ion-color-danger, #eb445a);
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     background: rgba(var(--ion-color-danger-rgb, 235, 68, 90), 0.15);
   }
 }
@@ -202,7 +202,7 @@ ion-content {
   margin: 0;
   text-align: center;
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     color: var(--ion-text-color, #b0b0b0);
   }
 }

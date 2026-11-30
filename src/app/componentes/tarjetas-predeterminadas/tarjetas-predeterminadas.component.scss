@@ -1,10 +1,8 @@
-@import '../../../global.scss';
-
-
 swiper-container {
   width: 100%;
   height: auto !important;
-  margin-top: 4%;
+  margin-top: 8px;
+  padding-bottom: 8px;
 }
 
 swiper-slide {
@@ -14,83 +12,63 @@ swiper-slide {
   width: 100% !important;
 }
 
-
-/*Diseño para las tarjetas*/
 .custom-card {
-  width: 160px;
-  height: 95px;
-  padding: 8px;
+  width: 168px;
+  min-height: 108px;
+  padding: 10px;
   font-size: 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: 'Arial', sans-serif;
+  font-family: var(--cv-font, inherit);
   position: relative;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
+  border-radius: 14px !important;
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 8px;
-}
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
 
-.chip-icon {
-  font-size: 14px;
-  color: white;
-}
+  .chip-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    border-radius: 8px;
+    padding: 4px;
+  }
 
-.card-type {
-  font-size: 8px;
-  font-weight: bold;
-  text-transform: uppercase;
-}
+  .card-type {
+    font-size: 0.65rem;
+    text-align: right;
+  }
 
-.card-balance {
-  font-size: 10px;
-  font-weight: bold;
-}
+  .card-balance {
+    font-size: 0.78rem;
+  }
 
-.card-number {
-  font-size: 12px;
-  letter-spacing: 1px;
-}
+  .card-number {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
 
-.card-footer {
-  display: flex;
-  justify-content: space-between;
-  font-size: 8px;
-}
+  .card-footer {
+    font-size: 0.62rem;
+  }
 
-.shared-info {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.owner-name {
-  font-weight: bold;
-}
-
-.softk-brand {
-  position: absolute;
-  bottom: 5px;
-  right: 8px;
-  font-weight: bold;
-  font-size: 8px;
-  opacity: 0.8;
-}
-
-.creation-date {
-  margin-bottom: 5px;
+  .softk-brand {
+    bottom: 6px;
+    right: 8px;
+    font-size: 0.55rem;
+  }
 }
 
 .tarjeta-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .tarjeta {
@@ -98,5 +76,5 @@ swiper-slide {
   flex-direction: column;
   align-items: center;
   height: 100%;
-  margin-top: 5px;
+  margin-top: 4px;
 }

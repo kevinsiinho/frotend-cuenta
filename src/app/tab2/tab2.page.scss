@@ -1,8 +1,8 @@
 @import '../../global.scss';
 
-// Un solo header compacto: safe area solo una vez, dos toolbars pegados (mínimo para que el contenido salga arriba)
-$header-toolbar-height: 40px;
-$segment-toolbar-height: 32px;
+// Un solo header compacto: safe area solo una vez, dos toolbars pegados
+$header-toolbar-height: 48px;
+$segment-toolbar-height: 44px;
 
 // Forzar header compacto (sobreescribe global)
 ion-header.header-inicio {
@@ -45,9 +45,10 @@ ion-header.header-inicio {
   }
 }
 
-// Forzar contenido pegado al header (sobreescribe global)
+// Contenido pegado al segment (sin hueco): header no es overlay, no hace falta compensar su altura
 ion-content.main-content {
-  --padding-top: calc(env(safe-area-inset-top, 0px) + #{$header-toolbar-height} + #{$segment-toolbar-height}) !important;
+  --padding-top: 6px !important;
+  --padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   --background: var(--ion-background-color, #f5f7fa);
 }
 
@@ -70,7 +71,7 @@ ion-content.main-content .segment-view {
     color: $principal-color;
     letter-spacing: -0.5px;
     
-    @media (prefers-color-scheme: dark) {
+    html.ion-palette-dark & {
       color: var(--ion-text-color, #ffffff);
     }
   }
@@ -95,7 +96,7 @@ ion-content.main-content .segment-view {
     transform: scale(0.95);
   }
   
-  @media (prefers-color-scheme: dark) {
+  html.ion-palette-dark & {
     --color: var(--ion-text-color, #ffffff);
     
     &:hover {
@@ -181,7 +182,7 @@ ion-content.main-content .segment-view {
         color: $principal-color;
       }
       
-      @media (prefers-color-scheme: dark) {
+      html.ion-palette-dark & {
         --color: var(--ion-color-primary, #428cff);
         
         .segment-icon,
@@ -380,7 +381,7 @@ ion-content.main-content .segment-view {
         color: $principal-color;
         margin-right: 0;
         
-        @media (prefers-color-scheme: dark) {
+        html.ion-palette-dark & {
           color: var(--ion-color-primary, #428cff);
         }
       }

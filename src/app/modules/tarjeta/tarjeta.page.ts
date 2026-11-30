@@ -16,7 +16,7 @@ import { BolsillosService } from 'src/app/servicios/bolsillos/bolsillos.service'
 import { Bolsillo } from 'src/app/clases/Items/bolsillo';
 import { DepositosService } from 'src/app/servicios/depositos/depositos.service';
 import { HistorialMes } from 'src/app/clases/Items/historial-mes';
-import introJs from 'intro.js';
+import { ImagenService } from 'src/app/servicios/imagen/imagen.service';
 
 @Component({
   selector: 'app-tarjeta',
@@ -57,6 +57,16 @@ export class TarjetaPage implements OnInit {
   openModal2 = false;
   openModalDeposito = false;
   isModalOpen = false;
+  /** Modal de agregar/restar depósito */
+  depositoModalOpen = false;
+  depositoModalBolsillo: Bolsillo | null = null;
+  depositoModalValor: number | null = null;
+  depositoModalComentario = '';
+  depositoModalPreview: string | null = null;
+  depositoModalSubiendo = false;
+  /** Modal ver comprobante */
+  imagenModalOpen = false;
+  imagenModalUrl: string | null = null;
   public btnEliminar=true;
   public isDisabled = true;
   /** Preferencia por dispositivo: ocultar en la lista los bolsillos con `ocultarBolsillo === true`. */
@@ -438,78 +448,9 @@ convertirNumeroAMes(numero: number): string {
     private actionSheetController: ActionSheetController,
     private bolsilloService: BolsillosService,
     private depositoServices:DepositosService,
+    private imagenService: ImagenService,
     private cdr: ChangeDetectorRef
   ) { }
-
-//tour o guia
-iniciarTour() {
-  introJs()
-    .setOptions({
-      steps: [
-        {
-          element: '.favorito',
-          intro: 'Puedes selecionar la tarjeta como favorita'
-        },
-        {
-          element: '#estadoTarjeta',
-          intro: 'Aquí puedes activar o desactivar la tarjeta'
-        },
-        {
-          element: '#popover-button2',
-          intro: 'Más opciones de configuraciones'
-        }
-      ],
-      nextLabel: 'Siguiente',
-      prevLabel: 'Anterior',
-      doneLabel: 'Terminar',
-    })
-     .oncomplete(() => {
-      // Guardar en localStorage que el tour fue completado
-      localStorage.setItem('tourConfigTarjeta', 'true');
-    })
-    .start();
-}
-iniciarTour2() {
-  introJs()
-    .setOptions({
-      steps: [
-        {
-          element: '#configbolsillo',
-          intro: 'Aquí puedes acceder a más opciones para personalizar el bolsillo.'
-        },
-        {
-          element: '#ver',
-          intro: 'Haz clic aquí para ver la lista de depósitos de este bolsillo.'
-        },
-        {
-          element: '#verinfo',
-          intro: 'Al seleccionar un depósito, podrás ver información detallada del mismo.'
-        },
-        {
-          element: '.list-btns',
-          intro: 'Estos dos botones te permiten guardar un depósito como ingreso (positivo) o gasto (negativo).'
-        },
-        {
-          element: '#capture',
-          intro: 'Este botón te permite guardar una captura con el historial de depósitos del bolsillo seleccionado.'
-        }
-      ],
-      nextLabel: 'Siguiente',
-      prevLabel: 'Anterior',
-      doneLabel: 'Terminar',
-    })
-    .onbeforechange((targetElement) => {
-      // Si estamos en el paso donde se necesita mostrar el contenido oculto
-      if (targetElement.id === 'ver') {
-        this.show(0)
-      }
-      return true
-    })
-    .oncomplete(() => {
-      localStorage.setItem('tourbolsillo', 'true');
-    })
-    .start();
-}
 
  handleReorder(ev: CustomEvent<ItemReorderEventDetail>) {
   const DeIndex = ev.detail.from;
@@ -539,42 +480,54 @@ iniciarTour2() {
     }
   }
 
-  public async presentActionSheetEliminar(bolsillo:Bolsillo,deposito:Depositos) {
+  /** Solo consulta: muestra fecha, valor, autor y comentario (y comprobante si hay). */
+  async verInfoDeposito(deposito: Depositos): Promise<void> {
+    const valor = this.formatNumberMil(Number(deposito.valor ?? 0));
+    const lineas = [
+      `Valor: $${valor}`,
+      deposito.fecha ? `Fecha: ${deposito.fecha}` : null,
+      deposito.email ? `Creado por: ${deposito.email}` : null,
+      deposito.comentario ? `Comentario: ${deposito.comentario}` : null,
+      deposito.urlImagen ? 'Comprobante: disponible' : null,
+    ].filter(Boolean);
 
-    const actionSheet = await this.actionSheetController.create({
-      header: 'Información del deposito',
-      cssClass: 'informacion-action-sheet',
-      buttons: [
-        {
-          text: 'Creado por: '+deposito.email,
+    const buttons: any[] = [{ text: 'Cerrar', role: 'cancel' }];
+    if (deposito.urlImagen) {
+      buttons.unshift({
+        text: 'Comprobante',
+        handler: () => {
+          this.abrirImagenComprobante(deposito.urlImagen!);
         },
-        {
-          text: 'Fecha: '+deposito.fecha,
-        },
-        {
-          text: 'Valor: $'+deposito.valor,
-        },
-        {
-          text: deposito.comentario,
-        },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            this.AlertEliminar(bolsillo,deposito)
-          }
-        },
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          data: {
-            action: 'cancel',
-          },
-        },
-      ],
+      });
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Información del depósito',
+      message: lineas.join('\n'),
+      cssClass: 'alert-info deposito-info-alert',
+      buttons,
     });
+    await alert.present();
+  }
 
-    await actionSheet.present();
+  abrirImagenComprobante(url: string): void {
+    this.imagenModalUrl = url;
+    this.imagenModalOpen = true;
+  }
+
+  cerrarImagenComprobante(): void {
+    this.imagenModalOpen = false;
+    this.imagenModalUrl = null;
+  }
+
+  /** Eliminar depósito (confirmación directa, sin mezclar con “ver”). */
+  async confirmarEliminarDeposito(bolsillo: Bolsillo, deposito: Depositos): Promise<void> {
+    await this.AlertEliminar(bolsillo, deposito);
+  }
+
+  /** @deprecated Usar verInfoDeposito / confirmarEliminarDeposito */
+  public async presentActionSheetEliminar(bolsillo: Bolsillo, deposito: Depositos) {
+    await this.verInfoDeposito(deposito);
   }
 
   public getBtnEliminar(bolsillo:Bolsillo, deposito:Depositos) {
@@ -688,15 +641,6 @@ iniciarTour2() {
       await this.verificarYCompletarHistorial();
       this.loading.dismiss();
       this.isLoading = false;
-         
-    const tourHecho1 = localStorage.getItem('tourConfigTarjeta');
-      if (!tourHecho1) {
-        this.iniciarTour();
-      }
-      const tourHecho2 = localStorage.getItem('tourbolsillo');
-      if (this.item.bolsillos!.length>0 && !tourHecho2) {
-        this.iniciarTour2();
-      }
     }else{
       this.loading.dismiss();
       this.isLoading = false;  
@@ -1454,19 +1398,74 @@ RutaHistorial(){
     // Este método se puede usar para limpiar si es necesario
   }
 
-  /** Abre el alert de agregar/restar depósito por código (evita que el trigger por ID falle). */
+  /** Abre modal de agregar/restar depósito (con comprobante opcional). */
   async openDepositoAlert(bolsillo: Bolsillo): Promise<void> {
     if (this.item.estado) return;
     if (!this.bolsilloActivo(bolsillo)) {
       await this.presentAlert('Este bolsillo está desactivado. Actívalo desde el menú del bolsillo para agregar o restar depósitos.');
       return;
     }
-    const alert = await this.alertController.create({
-      header: 'Agregar depósito',
-      inputs: this.depositoAlertInputs as any,
-      buttons: this.getDepositoAlertButtons(bolsillo),
-    });
-    await alert.present();
+    this.depositoModalBolsillo = bolsillo;
+    this.depositoModalValor = null;
+    this.depositoModalComentario = '';
+    this.depositoModalPreview = null;
+    this.deposito.urlImagen = undefined;
+    this.depositoModalOpen = true;
+  }
+
+  cerrarDepositoModal(): void {
+    this.depositoModalOpen = false;
+    this.depositoModalBolsillo = null;
+    this.depositoModalValor = null;
+    this.depositoModalComentario = '';
+    this.depositoModalPreview = null;
+    this.depositoModalSubiendo = false;
+  }
+
+  async onComprobanteSeleccionado(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      await this.presentAlert('Solo se permiten imágenes.');
+      input.value = '';
+      return;
+    }
+    try {
+      this.depositoModalSubiendo = true;
+      const url = await this.imagenService.subirComprobante(file);
+      this.depositoModalPreview = url;
+      this.deposito.urlImagen = url;
+    } catch (e: any) {
+      await this.presentAlert(e?.message || 'No se pudo procesar la imagen.');
+      this.depositoModalPreview = null;
+      this.deposito.urlImagen = undefined;
+    } finally {
+      this.depositoModalSubiendo = false;
+      input.value = '';
+    }
+  }
+
+  quitarComprobante(): void {
+    this.depositoModalPreview = null;
+    this.deposito.urlImagen = undefined;
+  }
+
+  confirmarDepositoModal(tipo: 'sumar' | 'restar'): void {
+    if (!this.depositoModalBolsillo) return;
+    const valor = Number(this.depositoModalValor);
+    if (!valor || valor <= 0) {
+      void this.presentAlert('Debes ingresar un valor válido.');
+      return;
+    }
+    const urlImagen = this.deposito.urlImagen;
+    this.deposito = new Depositos();
+    this.deposito.valor = valor;
+    this.deposito.comentario = this.depositoModalComentario || '';
+    this.deposito.urlImagen = urlImagen;
+    const bolsillo = this.depositoModalBolsillo;
+    this.cerrarDepositoModal();
+    this.depositar(bolsillo, tipo);
   }
 
 /*Modal añadir tarjeta*/
