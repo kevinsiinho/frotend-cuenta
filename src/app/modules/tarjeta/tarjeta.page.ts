@@ -572,78 +572,94 @@ convertirNumeroAMes(numero: number): string {
     }, 2000);
   }
 
+  async ionViewWillLeave() {
+    await this.cerrarLoading();
+  }
+
+  private async cerrarLoading(): Promise<void> {
+    try {
+      if (this.loading) {
+        await this.loading.dismiss();
+        this.loading = null;
+      }
+    } catch {
+      // ya cerrado
+    }
+    try {
+      await this.loadingController.dismiss();
+    } catch {
+      // no hay overlay
+    }
+    this.isLoading = false;
+  }
+
   async ngOnInit() {
-     this.bolsillo.color = this.colorBolsilloPorDefecto;
-     this.bolsilloEditar.color = this.colorBolsilloPorDefecto;
-    this.loading = await this.loadingController.create({ message: '' });
-    await this.loading.present();
+    this.bolsillo.color = this.colorBolsilloPorDefecto;
+    this.bolsilloEditar.color = this.colorBolsilloPorDefecto;
+    // Solo barra de progreso en header (sin overlay bloqueante)
+    this.isLoading = true;
 
-    if (await this.userService.Verificar()) {
-      const ahora = new Date();
-      await Preferences.set({ key: 'ultimaActividad', value: ahora.toString() });
+    try {
+      if (await this.userService.Verificar()) {
+        const ahora = new Date();
+        await Preferences.set({ key: 'ultimaActividad', value: ahora.toString() });
 
-      const { value: token } = await Preferences.get({ key: 'token' });
-      if (token) {
-        const data = await this.userService.Quien(token);
-        this.user = await this.userService.InfoUser(data.data);
-      }
-
-      this.id = this.router.snapshot.paramMap.get('id')!;
-      this.item = await this.itemService.GetItem(this.id);
-
-      const { value: ocLista } = await Preferences.get({ key: this.ocultarBolsillosListaPrefsKey() });
-      this.ocultarBolsillosInactivosEnLista = ocLista === 'true' || ocLista === '1';
-
-      // Asegurar que el estado esté definido (false = activado por defecto)
-      if (this.item.estado === undefined || this.item.estado === null) {
-        this.item.estado = false; // false = activado, true = desactivado
-      }
-
-      await this.CompartidoUNO();
-      if (this.item.estadohistorial) {
-        this.bolsillo.Vinicial = true;
-        this.bolsilloEditar.Vinicial = true;
-      } else {
-        this.bolsillo.Vinicial = false;
-        this.bolsilloEditar.Vinicial = false;
-      }
-      this.item.bolsillos = await this.bolsilloService.allbolsillo(this.id);
-      this.normalizarMetasBolsillos(this.item.bolsillos);
-
-      this.item.bolsillos!.sort((a, b) => {
-        return a.posicion - b.posicion;
-      });
-
-      const todosLosDepositos = await this.depositoServices.alldepositos(this.id);
-      this.depositos = todosLosDepositos;
-
-      this.aplicarTotalesTarjeta();
-      const { value: orden } = await Preferences.get({ key: 'TarjetaOrden' });
-      if (orden) {
-        this.Ordenar(orden);
-      }
-
-      // Mantener cardStates con el mismo número de bolsillos para que los botones no fallen
-      this.cardStates = this.item.bolsillos!.map(() => false);
-      if (!this.masDeUnBolsillo) {
-        this.isDisabled = true;
-      }
-
-      this.alertInputs2 = [
-        {
-          name: 'itemname',
-          placeholder: "Escribe aquí",
-          type: 'text',
+        const { value: token } = await Preferences.get({ key: 'token' });
+        if (token) {
+          const data = await this.userService.Quien(token);
+          this.user = await this.userService.InfoUser(data.data);
         }
-      ];
 
-      this.ActualizarUltimaVez();
-      await this.verificarYCompletarHistorial();
-      this.loading.dismiss();
-      this.isLoading = false;
-    }else{
-      this.loading.dismiss();
-      this.isLoading = false;  
+        this.id = this.router.snapshot.paramMap.get('id')!;
+        this.item = await this.itemService.GetItem(this.id);
+
+        const { value: ocLista } = await Preferences.get({ key: this.ocultarBolsillosListaPrefsKey() });
+        this.ocultarBolsillosInactivosEnLista = ocLista === 'true' || ocLista === '1';
+
+        if (this.item.estado === undefined || this.item.estado === null) {
+          this.item.estado = false;
+        }
+
+        await this.CompartidoUNO();
+        if (this.item.estadohistorial) {
+          this.bolsillo.Vinicial = true;
+          this.bolsilloEditar.Vinicial = true;
+        } else {
+          this.bolsillo.Vinicial = false;
+          this.bolsilloEditar.Vinicial = false;
+        }
+        this.item.bolsillos = await this.bolsilloService.allbolsillo(this.id);
+        this.normalizarMetasBolsillos(this.item.bolsillos);
+
+        this.item.bolsillos!.sort((a, b) => a.posicion - b.posicion);
+
+        const todosLosDepositos = await this.depositoServices.alldepositos(this.id);
+        this.depositos = todosLosDepositos;
+
+        this.aplicarTotalesTarjeta();
+        const { value: orden } = await Preferences.get({ key: 'TarjetaOrden' });
+        if (orden) {
+          this.Ordenar(orden);
+        }
+
+        this.cardStates = this.item.bolsillos!.map(() => false);
+        if (!this.masDeUnBolsillo) {
+          this.isDisabled = true;
+        }
+
+        this.alertInputs2 = [
+          {
+            name: 'itemname',
+            placeholder: 'Escribe aquí',
+            type: 'text',
+          },
+        ];
+
+        this.ActualizarUltimaVez();
+        await this.verificarYCompletarHistorial();
+      }
+    } finally {
+      await this.cerrarLoading();
     }
   }
 
@@ -1110,21 +1126,26 @@ async EliminarDepositos(id:string){
               {
                 text: 'Sí',
                 handler: async () => {
-                  //eliminando todos los depositos
-                     await this.loading.present();
-                  bolsillo.depositos!.forEach((deposito:Depositos, i) => {
-                    this.depositoServices.Delete(deposito.id!)  
-                    bolsillo.depositos?.slice(i,1)
+                  const loading = await this.loadingController.create({
+                    message: 'Vacando depósitos...',
+                    spinner: 'crescent',
                   });
-                  this.loading.dismiss();
-                  bolsillo.subtotal=0
-                      this.bolsilloService.Update(bolsillo).then((res)=>{
-                        if(res==204){
-                          bolsillo.depositos=[]
-                        }
-                      })
-                  this.total()
-                  this.ngOnInit()
+                  await loading.present();
+                  try {
+                    bolsillo.depositos!.forEach((deposito: Depositos, i) => {
+                      this.depositoServices.Delete(deposito.id!);
+                      bolsillo.depositos?.slice(i, 1);
+                    });
+                    bolsillo.subtotal = 0;
+                    const res = await this.bolsilloService.Update(bolsillo);
+                    if (res == 204) {
+                      bolsillo.depositos = [];
+                    }
+                    this.total();
+                    await this.ngOnInit();
+                  } finally {
+                    try { await loading.dismiss(); } catch { /* ya cerrado */ }
+                  }
                 },
               },
             ],

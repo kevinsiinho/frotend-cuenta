@@ -5,7 +5,6 @@ import { User } from 'src/app/clases/user/user';
 import tinycolor from 'tinycolor2';
 import { register } from 'swiper/element/bundle';
 import { Router } from '@angular/router';
-import { LoadingController } from '@ionic/angular';
 import { UserService } from 'src/app/servicios/user/user.service';
 import { Depositos } from 'src/app/clases/Items/depositos';
 import { DepositosService } from 'src/app/servicios/depositos/depositos.service';
@@ -24,14 +23,12 @@ export class TarjetasComponent {
   @Input() items: Items[] = [];
   public positivos:number=0
   public negativos:number=0
-  public loading:any;
   public depositos:Depositos[]=[];
   public Totalresultado:number=0
 
 constructor(
     public userService:UserService,
     public link:Router,
-    private loadingController: LoadingController,
     private depositoServices:DepositosService,
     private bolsilloService: BolsillosService,
 
@@ -46,18 +43,14 @@ constructor(
  }
 
 async ngOnChanges(changes: SimpleChanges) {
-
-  this.loading = await this.loadingController.create({});
-  await this.loading.present();
   if (changes['items'] && changes['items'].currentValue) {
-    if(await this.userService.Verificar()){
+    if (await this.userService.Verificar()) {
       const { value } = await Preferences.get({ key: 'IntemsOrden' });
-      if(value){
-        this.Ordenar(value)
-      }
+      if (value) {
+        this.Ordenar(value);
       }
     }
-    this.loading.dismiss();
+  }
 }
 
 Ruta(id:string){

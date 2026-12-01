@@ -195,26 +195,6 @@
       Finalizar orden
     </ion-button>
   </div>
-  
-  <!-- Resumen total fijo -->
-  <div class="totals-card-fixed">
-    <div class="totals-content-fixed">
-      <div class="total-row-item-fixed">
-        <div class="total-item">
-          <span class="total-label-fixed positive">Ingresos</span>
-          <span class="total-amount-fixed positive">${{formatNumberMil(positivos)}}</span>
-        </div>
-        <div class="total-item">
-          <span class="total-label-fixed negative">Gastos</span>
-          <span class="total-amount-fixed negative">${{formatNumberMil(negativos)}}</span>
-        </div>
-        <div class="total-item final">
-          <span class="total-label-fixed">Total</span>
-          <span class="total-amount-fixed final">${{formatNumberMil(Totalresultado)}}</span>
-        </div>
-      </div>
-    </div>
-  </div>
 
 <!--Modal Crear bolsillo-->
   <ion-modal #modal (willDismiss)="onWillDismiss($event)" (ionModalDidPresent)="initBolsillo()" class="bolsillo-modal">
@@ -594,11 +574,11 @@
                     </ion-label>
                   </ion-item>
                   <ion-item [button]="true" [detail]="false" lines="none" (click)="Ordenar('nombre')" class="popover-item">
-                    <ion-icon name="text-outline" slot="start"></ion-icon>
+                    <ion-icon name="swap-vertical-outline" slot="start"></ion-icon>
                     <ion-label>Nombre (A-Z)</ion-label>
                   </ion-item>
                   <ion-item [button]="true" [detail]="false" lines="none" (click)="Ordenar('favorito')" class="popover-item">
-                    <ion-icon name="text-outline" slot="start"></ion-icon>
+                    <ion-icon name="swap-vertical-outline" slot="start"></ion-icon>
                     <ion-label>Nombre (Z-A)</ion-label>
                   </ion-item>
                   <ion-item [button]="true" [detail]="false" lines="none" (click)="Ordenar('saldo_total')" class="popover-item">
@@ -606,7 +586,7 @@
                     <ion-label>Saldo total</ion-label>
                   </ion-item>
                   <ion-item [button]="true" [detail]="false" lines="none" (click)="Ordenar('saldo_inicial')" class="popover-item">
-                    <ion-icon name="cash-outline" slot="start"></ion-icon>
+                    <ion-icon name="trending-up-outline" slot="start"></ion-icon>
                     <ion-label>Saldo inicial</ion-label>
                   </ion-item>
                 </ion-list>
@@ -631,3 +611,25 @@
 
 
 </ion-content>
+
+<!-- Resumen fuera del scroll: no se ve contenido pasando por debajo -->
+<ion-footer class="totals-footer">
+  <div class="totals-card-fixed">
+    <div class="totals-content-fixed">
+      <div class="total-row-item-fixed">
+        <div class="total-item">
+          <span class="total-label-fixed positive">Ingresos</span>
+          <span class="total-amount-fixed positive">${{formatNumberMil(positivos)}}</span>
+        </div>
+        <div class="total-item">
+          <span class="total-label-fixed negative">Gastos</span>
+          <span class="total-amount-fixed negative">${{formatNumberMil(negativos)}}</span>
+        </div>
+        <div class="total-item final">
+          <span class="total-label-fixed">Total</span>
+          <span class="total-amount-fixed final">${{formatNumberMil(Totalresultado)}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-footer>

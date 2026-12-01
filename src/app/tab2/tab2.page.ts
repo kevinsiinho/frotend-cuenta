@@ -72,36 +72,66 @@ async ngOnInit() {
   //this.itemService.all()
   }
 
-async Principal(){
+async ionViewWillLeave() {
+  await this.cerrarLoading();
+}
 
-  this.loading = await this.loadingController.create({
-    message: 'Cargando...',
-  });
-
-  await this.loading.present();
-
-  // ✅ Verificación rápida antes de cargar datos
-  const isValid = await this.userService.Verificar();
-  
-  if (isValid) {
-    const { value:token } = await Preferences.get({ key: 'token' });
-    if(token){
-      const data = await this.userService.Quien(token)
-      this.user = await this.userService.InfoUser(data.data)
-      this.notas= await this.notaservices.allnotas(data.data)
-      this.items= await this.itemService.allitems(data.data)
-      this.items2= await   this.itemService.compartidos(data.data)
+private async cerrarLoading(): Promise<void> {
+  try {
+    if (this.loading) {
+      await this.loading.dismiss();
+      this.loading = null;
     }
-    
-    const { value } = await Preferences.get({ key: 'IntemsOrden' });
-    if(value){
-      this.Ordenar(value)
-    }
+  } catch {
+    // ya cerrado
   }
-  
-  // ✅ Siempre cerrar loading
-  this.loading.dismiss();
+  try {
+    await this.loadingController.dismiss();
+  } catch {
+    // no hay overlay activo
+  }
   this.isLoading = false;
+}
+
+async Principal(){
+  const mostrarOverlay = !this.items?.length;
+  this.isLoading = true;
+
+  if (mostrarOverlay) {
+    try {
+      if (this.loading) {
+        await this.loading.dismiss();
+        this.loading = null;
+      }
+    } catch { /* ya cerrado */ }
+    this.loading = await this.loadingController.create({
+      message: 'Cargando...',
+      spinner: 'crescent',
+    });
+    await this.loading.present();
+  }
+
+  try {
+    const isValid = await this.userService.Verificar();
+
+    if (isValid) {
+      const { value: token } = await Preferences.get({ key: 'token' });
+      if (token) {
+        const data = await this.userService.Quien(token);
+        this.user = await this.userService.InfoUser(data.data);
+        this.notas = await this.notaservices.allnotas(data.data);
+        this.items = await this.itemService.allitems(data.data);
+        this.items2 = await this.itemService.compartidos(data.data);
+      }
+
+      const { value } = await Preferences.get({ key: 'IntemsOrden' });
+      if (value) {
+        this.Ordenar(value);
+      }
+    }
+  } finally {
+    await this.cerrarLoading();
+  }
 }
 
  async Ordenar(ordenar:string){

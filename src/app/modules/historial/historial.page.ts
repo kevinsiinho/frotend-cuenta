@@ -22,27 +22,41 @@ export class HistorialPage implements OnInit {
 
   ) { }
 
-async ngOnInit() {
- const loading = await this.loadingController.create({
-  message: 'Cargando...',
-});
-  await loading.present();
+private loading: any = null;
 
-  if(await this.userService.Verificar()){
-    this.id = this.router.snapshot.paramMap.get('id')!;
-  
-   this.item= await this.itemservice.GetItem(this.id)
-   this.item.historial.forEach((element)=>{
-    element.meses.forEach(element2 => {
-      element2.depositos.forEach(element3 => {
-        console.log(element3.valor)
-      });
-    });
-   })
-    console.log(this.item)
+async ionViewWillLeave() {
+  try {
+    if (this.loading) {
+      await this.loading.dismiss();
+      this.loading = null;
     }
-  loading.dismiss();
+  } catch { /* ya cerrado */ }
+  try {
+    await this.loadingController.dismiss();
+  } catch { /* no hay overlay */ }
+}
+
+async ngOnInit() {
+  this.loading = await this.loadingController.create({
+    message: 'Cargando...',
+    spinner: 'crescent',
+  });
+  await this.loading.present();
+
+  try {
+    if (await this.userService.Verificar()) {
+      this.id = this.router.snapshot.paramMap.get('id')!;
+      this.item = await this.itemservice.GetItem(this.id);
+    }
+  } finally {
+    try {
+      if (this.loading) {
+        await this.loading.dismiss();
+        this.loading = null;
+      }
+    } catch { /* ya cerrado */ }
   }
+}
 
   Regresar(){
   this.link.navigate(['tabs/tab2/tarjeta/',this.id])

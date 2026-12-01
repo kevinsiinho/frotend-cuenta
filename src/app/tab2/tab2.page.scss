@@ -320,73 +320,9 @@ ion-content.main-content .segment-view {
   }
 }
 
-// Popover mejorado
+// Estilos principales del popover viven en global.scss
 .custom-popover {
-  --width: 280px;
-  --border-radius: 16px;
-  --background: var(--ion-background-color, #ffffff);
-  
-  .popover-content {
-    --padding-top: 8px;
-    --padding-bottom: 8px;
-    --background: var(--ion-background-color, #ffffff);
-  }
-  
-  .popover-list {
-    background: transparent;
-    padding: 0;
-    
-    .popover-header {
-      --background: transparent;
-      --padding-start: 20px;
-      --padding-end: 20px;
-      --padding-top: 12px;
-      --padding-bottom: 8px;
-      
-      ion-label h2 {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--ion-color-medium, #6c757d);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin: 0;
-      }
-    }
-    
-    .popover-item {
-      --background: transparent;
-      --padding-start: 20px;
-      --padding-end: 20px;
-      --min-height: 48px;
-      --inner-padding-end: 0;
-      transition: background-color 0.2s ease;
-      
-      &:hover {
-        --background: rgba(var(--ion-color-primary-rgb, 2, 122, 187), 0.1);
-      }
-      
-      &:active {
-        --background: rgba(var(--ion-color-primary-rgb, 2, 122, 187), 0.15);
-      }
-      
-      ion-label {
-        font-size: 16px;
-        font-weight: 500;
-        color: var(--ion-text-color, #212529);
-        margin-left: 12px;
-      }
-      
-      .popover-icon {
-        font-size: 20px;
-        color: $principal-color;
-        margin-right: 0;
-        
-        html.ion-palette-dark & {
-          color: var(--ion-color-primary, #428cff);
-        }
-      }
-    }
-  }
+  --width: min(220px, 86vw);
 }
 
 .slide-tarjetas {

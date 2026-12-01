@@ -5,25 +5,32 @@ ion-tab-bar {
   --padding-start: var(--app-safe-left);
   --padding-end: var(--app-safe-right);
   --background: var(--ion-tab-bar-background);
-  height: calc(56px + env(safe-area-inset-bottom));
+  height: calc(48px + env(safe-area-inset-bottom));
 }
 
 ion-tab-button {
   --color: var(--cv-text-muted);
   --color-selected: var(--ion-color-primary);
   font-weight: 600;
+  font-size: 0.65rem;
   letter-spacing: 0.01em;
   transition: color 0.2s ease, background-color 0.2s ease;
+  max-width: 96px;
+  margin: 4px 2px;
 
   &.tab-selected {
     color: var(--ion-color-primary);
     background: var(--cv-brand-soft);
-    border-radius: 12px;
+    border-radius: 10px;
   }
 
   ion-icon {
-    font-size: 22px;
-    margin-bottom: 2px;
+    font-size: 18px;
+    margin-bottom: 1px;
+  }
+
+  ion-label {
+    font-size: 0.62rem;
   }
 }
 

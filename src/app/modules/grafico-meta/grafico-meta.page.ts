@@ -63,9 +63,27 @@ export class GraficoMetaPage implements OnInit {
     private loadingController: LoadingController,
   ) {}
 
+  private loading: any = null;
+
+  async ionViewWillLeave() {
+    try {
+      if (this.loading) {
+        await this.loading.dismiss();
+        this.loading = null;
+      }
+    } catch { /* ya cerrado */ }
+    try {
+      await this.loadingController.dismiss();
+    } catch { /* no hay overlay */ }
+    this.cargando = false;
+  }
+
   async ngOnInit() {
-    const loading = await this.loadingController.create({ message: '' });
-    await loading.present();
+    this.loading = await this.loadingController.create({
+      message: 'Cargando...',
+      spinner: 'crescent',
+    });
+    await this.loading.present();
     try {
       const id = this.route.snapshot.paramMap.get('id');
       if (!id) {
@@ -89,7 +107,12 @@ export class GraficoMetaPage implements OnInit {
       await this.cargarDepositosYCalcular();
     } finally {
       this.cargando = false;
-      await loading.dismiss();
+      try {
+        if (this.loading) {
+          await this.loading.dismiss();
+          this.loading = null;
+        }
+      } catch { /* ya cerrado */ }
     }
   }
 
