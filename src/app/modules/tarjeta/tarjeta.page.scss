@@ -577,14 +577,13 @@ ion-content {
   text-transform: none;
 }
 
-// Resumen en footer: Ionic lo coloca encima de la tab bar dentro de tabs
+// Resumen en footer (pantalla sin tabs): respeta el safe-area del celular
 .totals-footer {
   position: relative;
   z-index: 20;
   box-shadow: none;
   background: var(--ion-background-color, #f4f7fa);
-  // No sumar safe-area aquí: la tab bar ya lo incluye en celular
-  padding-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 
   &::part(native),
   .footer-toolbar {

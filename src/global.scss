@@ -107,18 +107,22 @@ ion-title {
 ion-tab-bar {
   --background: var(--ion-tab-bar-background);
   --border: 1px solid var(--cv-border);
-  padding-bottom: env(safe-area-inset-bottom);
-  --padding-bottom: env(safe-area-inset-bottom);
-  height: calc(52px + env(safe-area-inset-bottom));
+  --padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: 56px;
+  box-sizing: content-box;
+  flex-shrink: 0;
+  z-index: 100;
 }
 
 ion-tab-button {
   --color: var(--cv-text-muted);
   --color-selected: var(--ion-color-primary);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
   flex: 1;
   max-width: none;
+  height: 56px;
 }
 
 ion-card {

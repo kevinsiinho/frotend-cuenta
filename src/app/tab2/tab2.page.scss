@@ -207,13 +207,14 @@ ion-content.main-content .segment-view {
   overflow-x: hidden;
   position: relative;
   z-index: 1;
-  min-height: calc(100vh - env(safe-area-inset-top, 0px) - #{$header-toolbar-height} - #{$segment-toolbar-height});
+  // No usar 100vh: empuja la tab bar fuera de la pantalla en celular
+  min-height: 0;
 
   > div {
     display: block !important;
     width: 100%;
     height: auto;
-    min-height: calc(100vh - env(safe-area-inset-top, 0px) - #{$header-toolbar-height} - #{$segment-toolbar-height});
+    min-height: 0;
     visibility: visible !important;
     opacity: 1 !important;
     padding-top: 0 !important;
@@ -251,11 +252,11 @@ ion-content.main-content .segment-view {
     position: relative !important;
     
     &.container {
-      padding: 0 12px 80px 12px !important;
+      padding: 0 12px 24px 12px !important;
       display: block !important;
       visibility: visible !important;
       height: auto !important;
-      min-height: calc(100vh - env(safe-area-inset-top, 0px) - #{$header-toolbar-height} - #{$segment-toolbar-height}) !important;
+      min-height: 0 !important;
     }
   }
   

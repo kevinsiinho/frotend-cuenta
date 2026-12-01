@@ -68,6 +68,11 @@ const routes: Routes = [
     loadChildren: () => import('./modules/verificar/verificar.module').then( m => m.VerificarPageModule)
   },
   {
+    // Fuera de tabs: Nuevo/Inicio/Cuenta NO deben verse dentro de una tarjeta
+    path: 'tabs/tab2/tarjeta/:id',
+    loadChildren: () => import('./modules/tarjeta/tarjeta.module').then(m => m.TarjetaPageModule)
+  },
+  {
     path: 'tarjeta/historial/:id',
     loadChildren: () => import('./modules/historial/historial.module').then( m => m.HistorialPageModule)
   },

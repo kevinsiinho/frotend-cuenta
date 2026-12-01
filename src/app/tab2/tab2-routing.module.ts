@@ -7,12 +7,6 @@ const routes: Routes = [
     path: '',
     component: Tab2Page,
   },
-  {
-    // Dentro de tabs → el footer de totales queda encima de la tab bar en celular
-    path: 'tarjeta/:id',
-    loadChildren: () =>
-      import('../modules/tarjeta/tarjeta.module').then((m) => m.TarjetaPageModule),
-  },
 ];
 
 @NgModule({

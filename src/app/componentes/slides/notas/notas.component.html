@@ -42,9 +42,9 @@
           type="button"
           class="keep-action"
           (click)="LinkCompartir(nota.id!)"
-          [title]="nota.compartir?.length ? 'Compartida' : 'Compartir'">
-          <ion-icon [name]="nota.compartir?.length ? 'people-outline' : 'share-outline'"></ion-icon>
-          <span *ngIf="nota.compartir?.length">{{ nota.compartir.length }}</span>
+          [title]="nota.compartir.length ? 'Compartida' : 'Compartir'">
+          <ion-icon [name]="nota.compartir.length ? 'people-outline' : 'share-outline'"></ion-icon>
+          <span *ngIf="nota.compartir.length">{{ nota.compartir.length }}</span>
         </button>
         <button type="button" class="keep-action danger" (click)="Eliminar(nota.id!)" title="Eliminar">
           <ion-icon name="trash-outline"></ion-icon>
