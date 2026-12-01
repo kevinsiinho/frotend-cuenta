@@ -109,14 +109,16 @@ ion-tab-bar {
   --border: 1px solid var(--cv-border);
   padding-bottom: env(safe-area-inset-bottom);
   --padding-bottom: env(safe-area-inset-bottom);
-  height: calc(48px + env(safe-area-inset-bottom));
+  height: calc(52px + env(safe-area-inset-bottom));
 }
 
 ion-tab-button {
   --color: var(--cv-text-muted);
   --color-selected: var(--ion-color-primary);
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 600;
+  flex: 1;
+  max-width: none;
 }
 
 ion-card {

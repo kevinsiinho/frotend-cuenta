@@ -1,60 +1,145 @@
-<div class="container">
+<div class="reciente">
 
-  <!-- Sección Tarjetas Recientes -->
-  <section class="section-container" *ngIf="items.length > 0">
-    <div class="section-header">
-      <ion-icon name="time-outline" class="section-icon"></ion-icon>
-      <h2 class="section-title">Abiertas recientemente</h2>
+  <div class="reciente-empty" *ngIf="!itemsRecientes.length && !notasRecientes.length && !compartidasRecientes.length">
+    <div class="empty-icon">
+      <ion-icon name="time-outline"></ion-icon>
     </div>
+    <h3>Sin actividad reciente</h3>
+    <p>Al abrir una tarjeta o nota, quedará registrada aquí para acceder más rápido.</p>
+  </div>
 
-    <div class="cards-grid">
-      <ion-card
-        class="custom-card card-mini"
-        *ngFor="let item of items.slice(0, 4)"
-        [style.color]="item.colorLetra"
-        [ngClass]="item.NombreTarjeta"
-        [ngStyle]="getCssVariables(item.ColorFondo!)"
+  <div class="resumen" *ngIf="itemsRecientes.length || notasRecientes.length || compartidasRecientes.length">
+    <div class="resumen-text">
+      <span class="resumen-label">Resumen</span>
+      <strong>Tu actividad reciente</strong>
+    </div>
+    <div class="resumen-chips">
+      <span class="chip" *ngIf="itemsRecientes.length">{{ itemsRecientes.length }} tarjetas</span>
+      <span class="chip" *ngIf="notasRecientes.length">{{ notasRecientes.length }} notas</span>
+      <span class="chip" *ngIf="compartidasRecientes.length">{{ compartidasRecientes.length }} compartidas</span>
+    </div>
+  </div>
+
+  <!-- Tarjetas recientes -->
+  <section class="bloque" *ngIf="itemsRecientes.length > 0">
+    <header class="bloque-head">
+      <h2>Tarjetas</h2>
+      <span class="bloque-hint">Últimas abiertas</span>
+    </header>
+
+    <div class="panel">
+      <button
+        type="button"
+        class="fila"
+        [class.fila-primera]="i === 0"
+        *ngFor="let item of itemsRecientes; let i = index"
         (click)="Ruta(item.id!)">
-        <div class="card-header">
-          <ion-icon [style.color]="item.colorLetra" [name]="item.icono" class="chip-icon"></ion-icon>
-          <span class="card-type">{{ item.itemname }}</span>
-        </div>
-        <div class="softk-brand">SoftK</div>
-      </ion-card>
+        <span class="fila-icon" [style.color]="item.colorLetra || 'var(--ion-color-primary)'" [style.background]="iconBg(item.ColorFondo)">
+          <ion-icon [name]="item.icono || 'card-outline'"></ion-icon>
+        </span>
+        <span class="fila-body">
+          <span class="fila-top">
+            <span class="fila-name">{{ item.itemname }}</span>
+            <ion-icon *ngIf="item.favorito" name="star" class="fav-icon"></ion-icon>
+          </span>
+          <span class="fila-meta">
+            <span class="dot" [style.background]="item.ColorFondo || 'var(--ion-color-primary)'"></span>
+            {{ i === 0 ? 'Última abierta' : '' }}{{ i === 0 ? ' · ' : '' }}{{ tiempoRelativo(item.reciente) }}
+          </span>
+        </span>
+        <span class="fila-right">
+          <span class="fila-saldo" [class.positivo]="(item.total || 0) > 0" [class.negativo]="(item.total || 0) < 0">
+            ${{ formatNumberMil(item.total) }}
+          </span>
+          <ion-icon name="chevron-forward-outline" class="fila-chevron"></ion-icon>
+        </span>
+      </button>
     </div>
   </section>
 
-  <!-- Sección Notas Recientes -->
-  <section class="section-container" *ngIf="notas.length > 0">
-    <div class="section-header">
-      <ion-icon name="document-text-outline" class="section-icon"></ion-icon>
-      <h2 class="section-title">Notas recientes</h2>
-    </div>
-    <ion-list class="notes-list">
-      <ion-item-sliding *ngFor="let nota of notas">
-        <ion-item *ngIf="nota.tipo === 'lista'" button detail="false" (click)="Verlista(true, nota)">
-          <ion-icon name="list-outline" slot="start" class="note-type-icon"></ion-icon>
-          <ion-label>{{ nota.titulo }}</ion-label>
-        </ion-item>
-        <ion-item *ngIf="nota.tipo === 'nota'" button detail="false" (click)="VerNota(true, nota)">
-          <ion-icon name="document-text-outline" slot="start" class="note-type-icon"></ion-icon>
-          <ion-label>{{ nota.titulo }}</ion-label>
-        </ion-item>
+  <!-- Notas recientes -->
+  <section class="bloque" *ngIf="notasRecientes.length > 0">
+    <header class="bloque-head">
+      <h2>Notas</h2>
+      <span class="bloque-hint">Desliza para eliminar</span>
+    </header>
 
-        <ion-item-options side="end" expand="full">
-          <ion-item-option color="danger" (click)="Eliminar(nota.id!)">
-            Eliminar
-          </ion-item-option>
-        </ion-item-options>
-      </ion-item-sliding>
-    </ion-list>
+    <div class="panel panel-notas">
+      <ion-list class="lista-ion" lines="none">
+        <ion-item-sliding *ngFor="let nota of notasRecientes">
+          <ion-item
+            button
+            detail="false"
+            class="fila-item"
+            (click)="nota.tipo === 'lista' ? Verlista(true, nota) : VerNota(true, nota)">
+            <span
+              class="fila-icon"
+              slot="start"
+              [class.tipo-lista]="nota.tipo === 'lista'"
+              [class.tipo-nota]="nota.tipo === 'nota'">
+              <ion-icon [name]="nota.tipo === 'lista' ? 'checkbox-outline' : 'document-text-outline'"></ion-icon>
+            </span>
+            <ion-label>
+              <h3>{{ nota.titulo || 'Sin título' }}</h3>
+              <p>
+                <span class="tipo-tag">{{ nota.tipo === 'lista' ? 'Lista' : 'Nota' }}</span>
+                {{ tiempoRelativo(nota.reciente) }}
+              </p>
+            </ion-label>
+            <ion-icon name="chevron-forward-outline" slot="end" class="fila-chevron"></ion-icon>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="Eliminar(nota.id!)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </div>
   </section>
 
-  <!--Modal1 listas items-->
+  <!-- Compartidas recientes -->
+  <section class="bloque" *ngIf="compartidasRecientes.length > 0">
+    <header class="bloque-head">
+      <h2>Compartidas</h2>
+      <span class="bloque-hint">Con otras personas</span>
+    </header>
+
+    <div class="panel">
+      <button
+        type="button"
+        class="fila"
+        *ngFor="let item of compartidasRecientes"
+        (click)="Ruta(item.id!)">
+        <span class="fila-icon" [style.color]="item.colorLetra || 'var(--ion-color-primary)'" [style.background]="iconBg(item.ColorFondo)">
+          <ion-icon [name]="item.icono || 'people-outline'"></ion-icon>
+        </span>
+        <span class="fila-body">
+          <span class="fila-top">
+            <span class="fila-name">{{ item.itemname }}</span>
+          </span>
+          <span class="fila-meta">
+            <ion-icon name="people-outline" class="meta-ico"></ion-icon>
+            Compartida · {{ tiempoRelativo(item.reciente) }}
+          </span>
+        </span>
+        <span class="fila-right">
+          <span class="fila-saldo" [class.positivo]="(item.total || 0) > 0" [class.negativo]="(item.total || 0) < 0">
+            ${{ formatNumberMil(item.total) }}
+          </span>
+          <ion-icon name="chevron-forward-outline" class="fila-chevron"></ion-icon>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Modal lista -->
   <ion-modal [isOpen]="isModalOpen">
     <ng-template>
       <ion-header>
         <ion-toolbar>
+          <ion-title>Lista</ion-title>
           <ion-buttons slot="end">
             <ion-button (click)="setOpen(false,'')">Cerrar</ion-button>
           </ion-buttons>
@@ -105,11 +190,12 @@
     </ng-template>
   </ion-modal>
 
-  <!--Modal2-->
+  <!-- Modal nota -->
   <ion-modal [isOpen]="isModalOpen2">
     <ng-template>
       <ion-header>
         <ion-toolbar>
+          <ion-title>Nota</ion-title>
           <ion-buttons slot="end">
             <ion-button (click)="setOpen2(false)">Cerrar</ion-button>
           </ion-buttons>
@@ -129,71 +215,5 @@
       </ion-content>
     </ng-template>
   </ion-modal>
-
-  <!-- Sección Tarjetas Compartidas -->
-  <section class="section-container" *ngIf="itemsC.length > 0">
-    <div class="section-header">
-      <ion-icon name="people-outline" class="section-icon"></ion-icon>
-      <h2 class="section-title">Compartidas recientes</h2>
-    </div>
-
-    <div class="cards-grid">
-      <ion-card
-        *ngIf="itemc1"
-        class="custom-card card-mini"
-        [style.color]="itemc1.colorLetra"
-        [ngClass]="itemc1.NombreTarjeta"
-        [ngStyle]="getCssVariables(itemc1.ColorFondo!)"
-        (click)="Ruta(itemc1.id!)">
-        <div class="card-header">
-          <ion-icon [style.color]="itemc1.colorLetra" [name]="itemc1.icono" class="chip-icon"></ion-icon>
-          <span class="card-type">{{ itemc1.itemname }}</span>
-        </div>
-        <div class="softk-brand">SoftK</div>
-      </ion-card>
-
-      <ion-card
-        *ngIf="itemc2"
-        class="custom-card card-mini"
-        [style.color]="itemc2.colorLetra"
-        [ngClass]="itemc2.NombreTarjeta"
-        [ngStyle]="getCssVariables(itemc2.ColorFondo!)"
-        (click)="Ruta(itemc2.id!)">
-        <div class="card-header">
-          <ion-icon [style.color]="itemc2.colorLetra" [name]="itemc2.icono" class="chip-icon"></ion-icon>
-          <span class="card-type">{{ itemc2.itemname }}</span>
-        </div>
-        <div class="softk-brand">SoftK</div>
-      </ion-card>
-
-      <ion-card
-        *ngIf="itemc3"
-        class="custom-card card-mini"
-        [style.color]="itemc3.colorLetra"
-        [ngClass]="itemc3.NombreTarjeta"
-        [ngStyle]="getCssVariables(itemc3.ColorFondo!)"
-        (click)="Ruta(itemc3.id!)">
-        <div class="card-header">
-          <ion-icon [style.color]="itemc3.colorLetra" [name]="itemc3.icono" class="chip-icon"></ion-icon>
-          <span class="card-type">{{ itemc3.itemname }}</span>
-        </div>
-        <div class="softk-brand">SoftK</div>
-      </ion-card>
-
-      <ion-card
-        *ngIf="itemc4"
-        class="custom-card card-mini"
-        [style.color]="itemc4.colorLetra"
-        [ngClass]="itemc4.NombreTarjeta"
-        [ngStyle]="getCssVariables(itemc4.ColorFondo!)"
-        (click)="Ruta(itemc4.id!)">
-        <div class="card-header">
-          <ion-icon [style.color]="itemc4.colorLetra" [name]="itemc4.icono" class="chip-icon"></ion-icon>
-          <span class="card-type">{{ itemc4.itemname }}</span>
-        </div>
-        <div class="softk-brand">SoftK</div>
-      </ion-card>
-    </div>
-  </section>
 
 </div>
