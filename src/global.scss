@@ -104,25 +104,41 @@ ion-title {
   font-size: 1.05rem;
 }
 
+/* Tab bar fija al fondo: siempre visible en celular */
 ion-tab-bar {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 9999 !important;
+  width: 100% !important;
   --background: var(--ion-tab-bar-background);
+  background: var(--ion-tab-bar-background) !important;
   --border: 1px solid var(--cv-border);
   --padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  height: 56px;
-  box-sizing: content-box;
-  flex-shrink: 0;
-  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 ion-tab-button {
-  --color: var(--cv-text-muted);
+  --color: var(--cv-text-muted, #9aa4b2);
   --color-selected: var(--ion-color-primary);
   font-size: 0.7rem;
   font-weight: 600;
-  flex: 1;
-  max-width: none;
-  height: 56px;
+  flex: 1 1 0;
+  max-width: none !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 ion-card {

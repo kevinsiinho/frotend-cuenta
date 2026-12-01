@@ -97,7 +97,8 @@ ion-content {
   --padding-top: calc(env(safe-area-inset-top) + 48px);
   --padding-start: 12px;
   --padding-end: 12px;
-  --padding-bottom: 16px;
+  // Espacio para la barra de totales fija
+  --padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
   
   @supports (padding-top: env(safe-area-inset-top)) {
     padding-top: env(safe-area-inset-top);
@@ -577,36 +578,20 @@ ion-content {
   text-transform: none;
 }
 
-// Resumen en footer (pantalla sin tabs): respeta el safe-area del celular
-.totals-footer {
-  position: relative;
-  z-index: 20;
-  box-shadow: none;
-  background: var(--ion-background-color, #f4f7fa);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-
-  &::part(native),
-  .footer-toolbar {
-    background: var(--ion-background-color, #f4f7fa);
-  }
-
-  html.ion-palette-dark & {
-    background: var(--ion-background-color, #0b1220);
-  }
-}
-
+// Totales siempre fijos abajo (sin cambiar colores del tema)
 .totals-card-fixed {
-  position: relative;
-  left: auto;
-  right: auto;
-  bottom: auto;
-  z-index: auto;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
   background: var(--ion-background-color, #f4f7fa);
   border-top: 1px solid var(--cv-border, rgba(0, 0, 0, 0.1));
   box-shadow: none;
-  padding: 4px 10px 6px;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
   max-width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   box-sizing: border-box;
 
   html.ion-palette-dark & {

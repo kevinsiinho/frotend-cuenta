@@ -48,7 +48,8 @@ ion-header.header-inicio {
 // Contenido pegado al segment (sin hueco): header no es overlay, no hace falta compensar su altura
 ion-content.main-content {
   --padding-top: 6px !important;
-  --padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  // Espacio para tab bar (56px) + safe-area
+  --padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
   --background: var(--ion-background-color, #f5f7fa);
 }
 
@@ -285,7 +286,7 @@ ion-content.main-content .segment-view {
   &.segmen-boton {
     ::ng-deep .compartidas {
       height: auto !important;
-      min-height: 100vh;
+      min-height: 0;
       display: block !important;
       visibility: visible !important;
     }

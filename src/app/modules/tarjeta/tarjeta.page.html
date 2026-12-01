@@ -23,7 +23,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="false" class="main-content">
 
   <ion-refresher slot="fixed" [pullFactor]="0.5" [pullMin]="100" [pullMax]="200" (ionRefresh)="handleRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
@@ -612,24 +612,22 @@
 
 </ion-content>
 
-<!-- Resumen fuera del scroll: no se ve contenido pasando por debajo -->
-<ion-footer class="totals-footer">
-  <div class="totals-card-fixed">
-    <div class="totals-content-fixed">
-      <div class="total-row-item-fixed">
-        <div class="total-item">
-          <span class="total-label-fixed positive">Ingresos</span>
-          <span class="total-amount-fixed positive">${{formatNumberMil(positivos)}}</span>
-        </div>
-        <div class="total-item">
-          <span class="total-label-fixed negative">Gastos</span>
-          <span class="total-amount-fixed negative">${{formatNumberMil(negativos)}}</span>
-        </div>
-        <div class="total-item final">
-          <span class="total-label-fixed">Total</span>
-          <span class="total-amount-fixed final">${{formatNumberMil(Totalresultado)}}</span>
-        </div>
+<!-- Fuera de ion-content: fixed real al viewport, no se mueve con el scroll -->
+<div class="totals-card-fixed">
+  <div class="totals-content-fixed">
+    <div class="total-row-item-fixed">
+      <div class="total-item">
+        <span class="total-label-fixed positive">Ingresos</span>
+        <span class="total-amount-fixed positive">${{formatNumberMil(positivos)}}</span>
+      </div>
+      <div class="total-item">
+        <span class="total-label-fixed negative">Gastos</span>
+        <span class="total-amount-fixed negative">${{formatNumberMil(negativos)}}</span>
+      </div>
+      <div class="total-item final">
+        <span class="total-label-fixed">Total</span>
+        <span class="total-amount-fixed final">${{formatNumberMil(Totalresultado)}}</span>
       </div>
     </div>
   </div>
-</ion-footer>
+</div>
