@@ -28,18 +28,19 @@ $fondo: rgba(210, 233, 239, 0.635);
   --app-safe-bottom: max(env(safe-area-inset-bottom), 8px);
   --app-safe-left: max(env(safe-area-inset-left), 12px);
   --app-safe-right: max(env(safe-area-inset-right), 12px);
-  --app-height: 100dvh;
-  --app-min-height: 100vh;
   --app-content-max: 920px;
   --app-page-pad: clamp(12px, 3.2vw, 24px);
 }
 
+// IMPORTANTE: no poner 100vh / 100dvh / min-height en html, body ni ion-app.
+// En el navegador del celular 100vh incluye la zona de la barra de direcciones,
+// la app queda más alta que la pantalla y se corta el borde inferior
+// (tab bar y totales). Ionic ya lo maneja con height: 100% + body fixed.
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: var(--app-min-height);
-  height: var(--app-height);
+  height: 100%;
   font-family: var(--cv-font, 'Plus Jakarta Sans', sans-serif);
   box-sizing: border-box;
   -webkit-text-size-adjust: 100%;
@@ -49,11 +50,6 @@ html, body {
 
 *, *::before, *::after {
   box-sizing: border-box;
-}
-
-ion-app {
-  min-height: var(--app-min-height);
-  height: var(--app-height);
 }
 
 /* Headers modernos */
@@ -104,26 +100,10 @@ ion-title {
   font-size: 1.05rem;
 }
 
-/* Tab bar fija al fondo: siempre visible en celular */
+/* Tab bar: layout normal de Ionic (queda al fondo de ion-tabs, fuera del scroll) */
 ion-tab-bar {
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  z-index: 9999 !important;
-  width: 100% !important;
   --background: var(--ion-tab-bar-background);
-  background: var(--ion-tab-bar-background) !important;
   --border: 1px solid var(--cv-border);
-  --padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-  height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-  min-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
 }
 
 ion-tab-button {
@@ -131,14 +111,7 @@ ion-tab-button {
   --color-selected: var(--ion-color-primary);
   font-size: 0.7rem;
   font-weight: 600;
-  flex: 1 1 0;
-  max-width: none !important;
-  height: 56px !important;
-  min-height: 56px !important;
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  max-width: none;
 }
 
 ion-card {

@@ -48,8 +48,7 @@ ion-header.header-inicio {
 // Contenido pegado al segment (sin hueco): header no es overlay, no hace falta compensar su altura
 ion-content.main-content {
   --padding-top: 6px !important;
-  // Espacio para tab bar (56px) + safe-area
-  --padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 8px);
+  --padding-bottom: 16px;
   --background: var(--ion-background-color, #f5f7fa);
 }
 

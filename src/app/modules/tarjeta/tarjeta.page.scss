@@ -97,8 +97,7 @@ ion-content {
   --padding-top: calc(env(safe-area-inset-top) + 48px);
   --padding-start: 12px;
   --padding-end: 12px;
-  // Espacio para la barra de totales fija
-  --padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+  --padding-bottom: 16px;
   
   @supports (padding-top: env(safe-area-inset-top)) {
     padding-top: env(safe-area-inset-top);
@@ -578,13 +577,13 @@ ion-content {
   text-transform: none;
 }
 
-// Totales siempre fijos abajo (sin cambiar colores del tema)
+// Totales siempre visibles: es un bloque propio debajo de ion-content (fuera del
+// scroll), igual que un footer. No usa position: fixed, así el contenido no pasa
+// por debajo y no depende del alto del viewport.
 .totals-card-fixed {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1000;
+  position: relative;
+  flex-shrink: 0;
+  z-index: 10;
   background: var(--ion-background-color, #f4f7fa);
   border-top: 1px solid var(--cv-border, rgba(0, 0, 0, 0.1));
   box-shadow: none;
