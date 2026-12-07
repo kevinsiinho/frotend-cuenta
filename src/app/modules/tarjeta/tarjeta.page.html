@@ -454,7 +454,6 @@
               #fileComprobante
               type="file"
               accept="image/*"
-              capture="environment"
               hidden
               (change)="onComprobanteSeleccionado($event)" />
 
@@ -470,7 +469,7 @@
               fill="outline"
               [disabled]="depositoModalSubiendo"
               (click)="fileComprobante.click()">
-              <ion-icon name="camera-outline" slot="start"></ion-icon>
+              <ion-icon name="image-outline" slot="start"></ion-icon>
               {{ depositoModalSubiendo ? 'Procesando...' : (depositoModalPreview ? 'Cambiar imagen' : 'Adjuntar imagen') }}
             </ion-button>
           </div>
