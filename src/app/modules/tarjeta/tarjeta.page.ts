@@ -1443,6 +1443,32 @@ RutaHistorial(){
     this.depositoModalSubiendo = false;
   }
 
+  /**
+   * En app nativa usa Camera de Capacitor (pide permisos y abre galería/cámara).
+   * En navegador usa el input file (ya funciona bien).
+   */
+  async adjuntarComprobante(input: HTMLInputElement): Promise<void> {
+    if (this.imagenService.esNativo()) {
+      try {
+        this.depositoModalSubiendo = true;
+        const dataUrl = await this.imagenService.elegirComprobanteNativo();
+        const url = await this.imagenService.subirComprobante(dataUrl);
+        this.depositoModalPreview = url;
+        this.deposito.urlImagen = url;
+      } catch (e: any) {
+        // Usuario canceló el selector: no mostrar error
+        const msg = String(e?.message || e || '');
+        if (!/cancel|dismiss|user cancelled|User cancelled/i.test(msg)) {
+          await this.presentAlert(msg || 'No se pudo procesar la imagen.');
+        }
+      } finally {
+        this.depositoModalSubiendo = false;
+      }
+      return;
+    }
+    input.click();
+  }
+
   async onComprobanteSeleccionado(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];

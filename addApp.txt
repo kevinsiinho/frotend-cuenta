@@ -2,4 +2,6 @@ ionic build
 
 npx cap add android
 
+npm run cap:sync
+
 npx cap open android

@@ -468,7 +468,7 @@
               expand="block"
               fill="outline"
               [disabled]="depositoModalSubiendo"
-              (click)="fileComprobante.click()">
+              (click)="adjuntarComprobante(fileComprobante)">
               <ion-icon name="image-outline" slot="start"></ion-icon>
               {{ depositoModalSubiendo ? 'Procesando...' : (depositoModalPreview ? 'Cambiar imagen' : 'Adjuntar imagen') }}
             </ion-button>
