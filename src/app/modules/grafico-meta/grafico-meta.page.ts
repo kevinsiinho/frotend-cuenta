@@ -105,7 +105,11 @@ export class GraficoMetaPage implements OnInit {
 
       this.bolsillo.setValues(data);
 
-      if (!this.bolsillo.EstadoMeta || !this.bolsillo.valorMeta || Number(this.bolsillo.valorMeta) < 1) {
+      const metaOk =
+        this.bolsillo.EstadoMeta === true &&
+        this.bolsillo.valorMeta != null &&
+        Number(this.bolsillo.valorMeta) > 0;
+      if (!metaOk) {
         this.sinMeta = true;
         return;
       }
@@ -126,6 +130,7 @@ export class GraficoMetaPage implements OnInit {
   }
 
   private async cargarAnalisisAsistente(): Promise<void> {
+    // No debe afectar el gráfico de meta si el endpoint falla
     this.analisisCargando = true;
     this.analisisError = '';
     this.analisisMeta = '';
@@ -135,29 +140,39 @@ export class GraficoMetaPage implements OnInit {
         'ingresos, egresos y últimos depósitos. Dame un comentario breve (3-5 frases) ' +
         'con diagnóstico y un consejo concreto.';
 
-      // Mismo contrato: { pregunta, contexto: { item?, bolsillos, depositos } }
+      const bolsilloCtx = {
+        id: this.bolsillo.id,
+        nombre: this.bolsillo.nombre,
+        subtotal: this.bolsillo.subtotal,
+        valor: this.bolsillo.valor,
+        EstadoMeta: this.bolsillo.EstadoMeta,
+        valorMeta: this.bolsillo.valorMeta,
+        color: this.bolsillo.color,
+        llevado: this.llevado,
+        meta: this.meta,
+        falta: this.falta,
+        excedente: this.excedente,
+        porcentaje: this.porcentaje,
+        completada: this.completada,
+        totalIngresos: this.totalIngresos,
+        totalEgresos: this.totalEgresos,
+        mensajeEstado: this.mensajeEstado,
+      };
+
       this.analisisMeta = await this.asistente.analizar(pregunta, {
-        item: {
-          id: this.bolsillo.idItem,
-        },
-        bolsillos: [
-          {
-            ...this.bolsillo,
-            llevado: this.llevado,
-            meta: this.meta,
-            falta: this.falta,
-            excedente: this.excedente,
-            porcentaje: this.porcentaje,
-            completada: this.completada,
-            totalIngresos: this.totalIngresos,
-            totalEgresos: this.totalEgresos,
-            mensajeEstado: this.mensajeEstado,
-          },
-        ],
+        item: { id: this.bolsillo.idItem },
+        bolsillos: [bolsilloCtx],
         depositos: this.bolsillo.depositos || [],
       });
     } catch (e: any) {
-      this.analisisError = e?.message || 'No se pudo obtener el análisis.';
+      // Silenciar 404 del asistente: la meta sigue visible
+      const msg = e?.message || '';
+      if (/not found|404/i.test(msg)) {
+        this.analisisError = '';
+        this.analisisMeta = '';
+      } else {
+        this.analisisError = msg || 'No se pudo obtener el análisis.';
+      }
     } finally {
       this.analisisCargando = false;
     }

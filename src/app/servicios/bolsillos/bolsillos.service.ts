@@ -16,17 +16,34 @@ export class BolsillosService {
 
   constructor() { }
 
-  /** Payload válido para API: valorMeta siempre number (nunca null). */
+  /**
+   * Solo campos del schema Bolsillo (additionalProperties: false).
+   * Nunca hacer spread del objeto: mete depositos/ultimaActividad/etc y el API responde 422.
+   */
   private payloadBolsillo(bolsillo: Bolsillo): any {
-    const data: any = { ...bolsillo };
-    delete data.depositos;
-    delete data.estadoMeta;
-    data.EstadoMeta = bolsillo.EstadoMeta === true;
-    if (data.EstadoMeta) {
-      data.valorMeta = Number(bolsillo.valorMeta);
-    } else {
-      // El backend exige number; null provoca 422
-      data.valorMeta = 0;
+    const vm = Number(bolsillo.valorMeta);
+    const tieneValorMeta = Number.isFinite(vm) && vm > 0;
+    const EstadoMeta = bolsillo.EstadoMeta === true || tieneValorMeta;
+
+    const data: any = {
+      nombre: bolsillo.nombre,
+      subtotal: Number(bolsillo.subtotal) || 0,
+      posicion: Number(bolsillo.posicion) || 0,
+      color: bolsillo.color || '#027abb',
+      Vinicial: bolsillo.Vinicial === true,
+      idItem: bolsillo.idItem,
+      idCreador: bolsillo.idCreador,
+      estado: bolsillo.estado === true,
+      EstadoMeta,
+      valorMeta: EstadoMeta && tieneValorMeta ? vm : 0,
+      ocultarBolsillo: bolsillo.ocultarBolsillo === true,
+    };
+
+    if (bolsillo.valor != null && bolsillo.valor !== undefined && !Number.isNaN(Number(bolsillo.valor))) {
+      data.valor = Number(bolsillo.valor);
+    }
+    if (bolsillo.creado) {
+      data.creado = bolsillo.creado;
     }
     return data;
   }
@@ -56,7 +73,13 @@ export class BolsillosService {
       };
 
  const response: HttpResponse = await CapacitorHttp.get(options);
-   return response.data;
+   const data = Array.isArray(response.data) ? response.data : [];
+   // Mapear siempre con setValues para no perder EstadoMeta / valorMeta / ocultarBolsillo
+   return data.map((raw: any) => {
+     const b = new Bolsillo();
+     b.setValues(raw);
+     return b;
+   });
 }
 
   /** Últimos bolsillos creados (más recientes primero). */
@@ -95,14 +118,17 @@ export class BolsillosService {
     };
 
   const response: HttpResponse = await CapacitorHttp.get(options);
-
-     return response.data
+     if (!response.data) return response.data;
+     const b = new Bolsillo();
+     b.setValues(response.data);
+     return b;
   }
 
   async Update(bolsillo:Bolsillo){
     const { value } = await Preferences.get({ key: 'token' });
     const bolsillo2 = this.payloadBolsillo(bolsillo);
 
+    // PATCH parcial: no usar PUT/replace (borra campos que no van en el body, p.ej. metas)
     const options = {
       url: this.url+'/bolsillos/'+bolsillo.id,
       headers: { "Content-Type": "application/json",
@@ -110,7 +136,7 @@ export class BolsillosService {
       },
       data:bolsillo2
     };
-  const response: HttpResponse = await CapacitorHttp.put(options);
+  const response: HttpResponse = await CapacitorHttp.patch(options);
 
         return response.status;
   }

@@ -694,7 +694,8 @@ ActualizarUltimaVez(){
   /** Ingresos, gastos y total de la tarjeta solo con bolsillos activos. */
   aplicarTotalesTarjeta(): void {
     this.item.bolsillos?.forEach(bolsillo => {
-      bolsillo.depositos = this.depositos.filter(dep => dep.idBolsillo === bolsillo.id);
+      const bolsilloId = bolsillo.id != null ? String(bolsillo.id) : '';
+      bolsillo.depositos = this.depositos.filter(dep => String(dep.idBolsillo) === bolsilloId);
       let sub = 0;
       for (const d of bolsillo.depositos || []) {
         const v = Number(d.valor ?? 0);
@@ -978,15 +979,14 @@ async EditarBolsillo(bolsillo:Bolsillo) {
   await this.modalEditar.present();
 }
 
-  /** Unifica EstadoMeta / estadoMeta tras cargar desde API. */
+  /** Asegura metas desde lo ya mapeado (setValues). No borra valorMeta. */
   private normalizarMetasBolsillos(bolsillos: Bolsillo[] | undefined | null): void {
     if (!bolsillos?.length) return;
     for (const b of bolsillos) {
-      const raw = b as Bolsillo & { estadoMeta?: boolean };
-      b.EstadoMeta = b.EstadoMeta === true || raw.estadoMeta === true;
-      delete raw.estadoMeta;
-      if (!b.EstadoMeta) {
-        b.valorMeta = undefined;
+      const vm = Number(b.valorMeta);
+      if (Number.isFinite(vm) && vm > 0) {
+        b.valorMeta = vm;
+        b.EstadoMeta = true;
       }
     }
   }
@@ -994,7 +994,7 @@ async EditarBolsillo(bolsillo:Bolsillo) {
   bolsilloTieneMeta(b: Bolsillo | undefined | null): boolean {
     if (!b || this.item.estadohistorial) return false;
     const meta = Number(b.valorMeta ?? 0);
-    return b.EstadoMeta === true && !Number.isNaN(meta) && meta > 0;
+    return !Number.isNaN(meta) && meta > 0 && b.EstadoMeta === true;
   }
 
   irGraficoMeta(bolsillo: Bolsillo): void {

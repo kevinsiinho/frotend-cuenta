@@ -67,15 +67,7 @@ const routes: Routes = [
     path: 'verificar',
     loadChildren: () => import('./modules/verificar/verificar.module').then( m => m.VerificarPageModule)
   },
-  {
-    // Fuera de tabs: Nuevo/Inicio/Cuenta NO deben verse dentro de una tarjeta
-    path: 'tabs/tab2/tarjeta/:id',
-    loadChildren: () => import('./modules/tarjeta/tarjeta.module').then(m => m.TarjetaPageModule)
-  },
-  {
-    path: 'tarjeta/historial/:id',
-    loadChildren: () => import('./modules/historial/historial.module').then( m => m.HistorialPageModule)
-  },
+  // Rutas más específicas ANTES de tarjeta/:id (si no, se come "bolsillo" como id)
   {
     path: 'tabs/tab2/tarjeta/bolsillo/grafico-meta/:id',
     loadChildren: () => import('./modules/grafico-meta/grafico-meta.module').then( m => m.GraficoMetaPageModule)
@@ -85,9 +77,17 @@ const routes: Routes = [
     loadChildren: () => import('./modules/grafico-meta/grafico-meta.module').then( m => m.GraficoMetaPageModule)
   },
   {
-    // tipo = tarjeta | bolsillo ; id = idItem o idBolsillo
     path: 'tabs/tab2/asistente/:tipo/:id',
     loadChildren: () => import('./modules/asistente/asistente.module').then(m => m.AsistentePageModule)
+  },
+  {
+    // Fuera de tabs: Nuevo/Inicio/Cuenta NO deben verse dentro de una tarjeta
+    path: 'tabs/tab2/tarjeta/:id',
+    loadChildren: () => import('./modules/tarjeta/tarjeta.module').then(m => m.TarjetaPageModule)
+  },
+  {
+    path: 'tarjeta/historial/:id',
+    loadChildren: () => import('./modules/historial/historial.module').then( m => m.HistorialPageModule)
   }
 
 

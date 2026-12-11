@@ -175,7 +175,7 @@
       </div>
     </section>
 
-    <section class="asistente-section">
+    <section class="asistente-section" *ngIf="analisisCargando || analisisMeta || analisisError">
       <div class="asistente-head">
         <h2 class="section-title">Análisis del asistente</h2>
         <button type="button" class="asistente-link" (click)="irChatAsistente()">Abrir chat</button>
