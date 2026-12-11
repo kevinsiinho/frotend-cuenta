@@ -59,6 +59,32 @@ export class BolsillosService {
    return response.data;
 }
 
+  /** Últimos bolsillos creados (más recientes primero). */
+  async recientes(limit = 5): Promise<Bolsillo[]> {
+    const { value } = await Preferences.get({ key: 'token' });
+    const filter = encodeURIComponent(JSON.stringify({
+      order: ['creado DESC'],
+      limit,
+    }));
+    const options = {
+      url: `${this.url}/bolsillos?filter=${filter}`,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + value,
+      },
+    };
+    const response: HttpResponse = await CapacitorHttp.get(options);
+    const data = Array.isArray(response.data) ? response.data : [];
+    return data
+      .map((raw: any) => {
+        const b = new Bolsillo();
+        b.setValues(raw);
+        return b;
+      })
+      .sort((a, b) => new Date(b.creado || 0).getTime() - new Date(a.creado || 0).getTime())
+      .slice(0, limit);
+  }
+
   async GetItem(id:String){
     const { value } = await Preferences.get({ key: 'token' });
     const options = {

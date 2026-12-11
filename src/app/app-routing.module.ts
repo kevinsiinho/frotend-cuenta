@@ -83,6 +83,11 @@ const routes: Routes = [
   {
     path: 'grafico-meta',
     loadChildren: () => import('./modules/grafico-meta/grafico-meta.module').then( m => m.GraficoMetaPageModule)
+  },
+  {
+    // tipo = tarjeta | bolsillo ; id = idItem o idBolsillo
+    path: 'tabs/tab2/asistente/:tipo/:id',
+    loadChildren: () => import('./modules/asistente/asistente.module').then(m => m.AsistentePageModule)
   }
 
 

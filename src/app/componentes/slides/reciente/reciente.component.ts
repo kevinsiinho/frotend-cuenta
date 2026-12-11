@@ -1,10 +1,12 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { debounceTime, Subject } from 'rxjs';
+import { Bolsillo } from 'src/app/clases/Items/bolsillo';
 import { Items } from 'src/app/clases/Items/items';
 import { ItemsNotas } from 'src/app/clases/notas/items';
 import { Notas } from 'src/app/clases/notas/notas';
+import { BolsillosService } from 'src/app/servicios/bolsillos/bolsillos.service';
 import { NotasService } from 'src/app/servicios/notas/notas.service';
 import { UserService } from 'src/app/servicios/user/user.service';
 import tinycolor from 'tinycolor2';
@@ -14,7 +16,7 @@ import tinycolor from 'tinycolor2';
   templateUrl: './reciente.component.html',
   styleUrls: ['./reciente.component.scss'],
 })
-export class RecienteComponent {
+export class RecienteComponent implements OnInit {
   @Input() items: Items[] = [];
   @Input() itemsC: Items[] = [];
   @Input() notas: Notas[] = [];
@@ -22,6 +24,7 @@ export class RecienteComponent {
   itemsRecientes: Items[] = [];
   notasRecientes: Notas[] = [];
   compartidasRecientes: Items[] = [];
+  bolsillosRecientes: Bolsillo[] = [];
 
   isModalOpen = false;
   isModalOpen2 = false;
@@ -38,8 +41,36 @@ export class RecienteComponent {
     public userService: UserService,
     public link: Router,
     public notaServices: NotasService,
-    public alertController: AlertController
+    public alertController: AlertController,
+    private bolsilloService: BolsillosService
   ) {}
+
+  ngOnInit() {
+    this.cargarBolsillosRecientes();
+  }
+
+  private async cargarBolsillosRecientes() {
+    try {
+      this.bolsillosRecientes = await this.bolsilloService.recientes(5);
+    } catch {
+      this.bolsillosRecientes = [];
+    }
+  }
+
+  nombreTarjeta(idItem?: string): string {
+    if (!idItem) return 'Tarjeta';
+    const propia = this.items?.find((i) => i.id === idItem);
+    if (propia?.itemname) return propia.itemname;
+    const compartida = this.itemsC?.find((i) => i.id === idItem);
+    return compartida?.itemname || 'Tarjeta';
+  }
+
+  RutaBolsillo(bolsillo: Bolsillo) {
+    if (!bolsillo?.idItem) return;
+    this.link.navigate(['/tabs/tab2/tarjeta/', bolsillo.idItem], {
+      queryParams: { bolsilloId: bolsillo.id },
+    });
+  }
 
   setOpen(isOpen: boolean, tipo: string) {
     this.isModalOpen = isOpen;
@@ -58,7 +89,7 @@ export class RecienteComponent {
     await alert.present();
   }
 
-  ngOnChanges(_changes: SimpleChanges) {
+  ngOnChanges(changes: SimpleChanges) {
     this.itemsRecientes = [...(this.items || [])]
       .sort((a, b) => new Date(b.reciente || 0).getTime() - new Date(a.reciente || 0).getTime())
       .slice(0, 6);
@@ -70,6 +101,11 @@ export class RecienteComponent {
     this.compartidasRecientes = [...(this.itemsC || [])]
       .sort((a, b) => new Date(b.reciente || 0).getTime() - new Date(a.reciente || 0).getTime())
       .slice(0, 4);
+
+    // Refresco tras pull-to-refresh (evitar doble carga del primer ciclo)
+    if (changes['items'] && !changes['items'].firstChange) {
+      this.cargarBolsillosRecientes();
+    }
   }
 
   getCssVariables(color: string) {

@@ -1,20 +1,21 @@
 <div class="reciente">
 
-  <div class="reciente-empty" *ngIf="!itemsRecientes.length && !notasRecientes.length && !compartidasRecientes.length">
+  <div class="reciente-empty" *ngIf="!itemsRecientes.length && !notasRecientes.length && !compartidasRecientes.length && !bolsillosRecientes.length">
     <div class="empty-icon">
       <ion-icon name="time-outline"></ion-icon>
     </div>
     <h3>Sin actividad reciente</h3>
-    <p>Al abrir una tarjeta o nota, quedará registrada aquí para acceder más rápido.</p>
+    <p>Al abrir una tarjeta o nota, o al mover un bolsillo, quedará registrada aquí para acceder más rápido.</p>
   </div>
 
-  <div class="resumen" *ngIf="itemsRecientes.length || notasRecientes.length || compartidasRecientes.length">
+  <div class="resumen" *ngIf="itemsRecientes.length || notasRecientes.length || compartidasRecientes.length || bolsillosRecientes.length">
     <div class="resumen-text">
       <span class="resumen-label">Resumen</span>
       <strong>Tu actividad reciente</strong>
     </div>
     <div class="resumen-chips">
       <span class="chip" *ngIf="itemsRecientes.length">{{ itemsRecientes.length }} tarjetas</span>
+      <span class="chip" *ngIf="bolsillosRecientes.length">{{ bolsillosRecientes.length }} bolsillos</span>
       <span class="chip" *ngIf="notasRecientes.length">{{ notasRecientes.length }} notas</span>
       <span class="chip" *ngIf="compartidasRecientes.length">{{ compartidasRecientes.length }} compartidas</span>
     </div>
@@ -50,6 +51,42 @@
         <span class="fila-right">
           <span class="fila-saldo" [class.positivo]="(item.total || 0) > 0" [class.negativo]="(item.total || 0) < 0">
             ${{ formatNumberMil(item.total) }}
+          </span>
+          <ion-icon name="chevron-forward-outline" class="fila-chevron"></ion-icon>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Bolsillos recientes (última actividad) -->
+  <section class="bloque" *ngIf="bolsillosRecientes.length > 0">
+    <header class="bloque-head">
+      <h2>Bolsillos</h2>
+      <span class="bloque-hint">Últimos creados</span>
+    </header>
+
+    <div class="panel">
+      <button
+        type="button"
+        class="fila"
+        [class.fila-primera]="i === 0"
+        *ngFor="let bolsillo of bolsillosRecientes; let i = index"
+        (click)="RutaBolsillo(bolsillo)">
+        <span class="fila-icon" [style.color]="'#fff'" [style.background]="bolsillo.color || 'var(--ion-color-primary)'">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </span>
+        <span class="fila-body">
+          <span class="fila-top">
+            <span class="fila-name">{{ bolsillo.nombre }}</span>
+          </span>
+          <span class="fila-meta">
+            <span class="dot" [style.background]="bolsillo.color || 'var(--ion-color-primary)'"></span>
+            {{ nombreTarjeta(bolsillo.idItem) }} · {{ tiempoRelativo(bolsillo.creado) }}
+          </span>
+        </span>
+        <span class="fila-right">
+          <span class="fila-saldo" [class.positivo]="(bolsillo.subtotal || 0) > 0" [class.negativo]="(bolsillo.subtotal || 0) < 0">
+            ${{ formatNumberMil(bolsillo.subtotal) }}
           </span>
           <ion-icon name="chevron-forward-outline" class="fila-chevron"></ion-icon>
         </span>

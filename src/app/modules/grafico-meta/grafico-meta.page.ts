@@ -6,6 +6,7 @@ import { Bolsillo } from 'src/app/clases/Items/bolsillo';
 import { BolsillosService } from 'src/app/servicios/bolsillos/bolsillos.service';
 import { DepositosService } from 'src/app/servicios/depositos/depositos.service';
 import { Depositos } from 'src/app/clases/Items/depositos';
+import { AsistenteService } from 'src/app/servicios/asistente/asistente.service';
 
 export interface PuntoMeta {
   x: number;
@@ -38,6 +39,10 @@ export class GraficoMetaPage implements OnInit {
   public totalEgresos = 0;
   public mensajeEstado = '';
 
+  public analisisMeta = '';
+  public analisisCargando = false;
+  public analisisError = '';
+
   /** Vista SVG del gráfico por puntos */
   readonly chartW = 320;
   readonly chartH = 200;
@@ -61,6 +66,7 @@ export class GraficoMetaPage implements OnInit {
     private bolsilloService: BolsillosService,
     private depositoService: DepositosService,
     private loadingController: LoadingController,
+    private asistente: AsistenteService,
   ) {}
 
   private loading: any = null;
@@ -105,6 +111,9 @@ export class GraficoMetaPage implements OnInit {
       }
 
       await this.cargarDepositosYCalcular();
+      if (!this.sinMeta) {
+        void this.cargarAnalisisAsistente();
+      }
     } finally {
       this.cargando = false;
       try {
@@ -114,6 +123,49 @@ export class GraficoMetaPage implements OnInit {
         }
       } catch { /* ya cerrado */ }
     }
+  }
+
+  private async cargarAnalisisAsistente(): Promise<void> {
+    this.analisisCargando = true;
+    this.analisisError = '';
+    this.analisisMeta = '';
+    try {
+      const pregunta =
+        'Analiza cómo va esta meta de ahorro/gasto. Usa el progreso (llevado vs meta), ' +
+        'ingresos, egresos y últimos depósitos. Dame un comentario breve (3-5 frases) ' +
+        'con diagnóstico y un consejo concreto.';
+
+      // Mismo contrato: { pregunta, contexto: { item?, bolsillos, depositos } }
+      this.analisisMeta = await this.asistente.analizar(pregunta, {
+        item: {
+          id: this.bolsillo.idItem,
+        },
+        bolsillos: [
+          {
+            ...this.bolsillo,
+            llevado: this.llevado,
+            meta: this.meta,
+            falta: this.falta,
+            excedente: this.excedente,
+            porcentaje: this.porcentaje,
+            completada: this.completada,
+            totalIngresos: this.totalIngresos,
+            totalEgresos: this.totalEgresos,
+            mensajeEstado: this.mensajeEstado,
+          },
+        ],
+        depositos: this.bolsillo.depositos || [],
+      });
+    } catch (e: any) {
+      this.analisisError = e?.message || 'No se pudo obtener el análisis.';
+    } finally {
+      this.analisisCargando = false;
+    }
+  }
+
+  irChatAsistente(): void {
+    if (!this.bolsillo?.id) return;
+    this.router.navigate(['/tabs/tab2/asistente/bolsillo', this.bolsillo.id]);
   }
 
   private async cargarDepositosYCalcular(): Promise<void> {

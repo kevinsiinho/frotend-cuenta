@@ -84,6 +84,9 @@ guardarNota() {
           this.Nregistrar=false
           this.Nactualizar=true
           this.UpdateNote=res.data
+          if (!this.notas.some((n) => n.id === res.data.id)) {
+            this.notas = [res.data, ...this.notas];
+          }
         }
       })
 
@@ -226,12 +229,18 @@ LinkCompartir(id:string){
   this.link.navigate(['compartir/',id])
 }
 
-async ngOnChanges(changes: SimpleChanges) {
-  this.nota.userId=this.user.id!
-  this.notas
-  if (changes['notas'] && changes['notas'].currentValue) {
-      }
+ngOnChanges(changes: SimpleChanges) {
+  if (this.user?.id) {
+    this.nota.userId = this.user.id;
   }
+  if (changes['notas'] && Array.isArray(this.notas)) {
+    // API puede devolver objetos sin `compartir`; evita romper el template
+    this.notas.forEach((n) => {
+      if (!Array.isArray(n.compartir)) n.compartir = [];
+      if (!Array.isArray(n.items)) n.items = [];
+    });
+  }
+}
 
   getCompletedItemsCount(): number {
     if (!this.UpdateList.items) return 0;

@@ -175,6 +175,21 @@
       </div>
     </section>
 
+    <section class="asistente-section">
+      <div class="asistente-head">
+        <h2 class="section-title">Análisis del asistente</h2>
+        <button type="button" class="asistente-link" (click)="irChatAsistente()">Abrir chat</button>
+      </div>
+      <div class="asistente-card">
+        <div class="asistente-loading" *ngIf="analisisCargando">
+          <ion-spinner name="crescent"></ion-spinner>
+          <span>Analizando tu meta...</span>
+        </div>
+        <p class="asistente-text" *ngIf="!analisisCargando && analisisMeta">{{ analisisMeta }}</p>
+        <p class="asistente-error" *ngIf="!analisisCargando && analisisError">{{ analisisError }}</p>
+      </div>
+    </section>
+
     <section class="badge-section" *ngIf="completada">
       <div class="badge-card" [style.border-color]="colorAcento()">
         <ion-icon name="trophy-outline" [style.color]="colorAcento()"></ion-icon>

@@ -528,6 +528,10 @@
             <ion-icon name="create-outline" slot="start"></ion-icon>
             <ion-label>Editar tarjeta</ion-label>
           </ion-item>
+          <ion-item [button]="true" [detail]="false" lines="none" (click)="irAsistenteTarjeta()" class="popover-item">
+            <ion-icon name="sparkles-outline" slot="start"></ion-icon>
+            <ion-label>Asistente</ion-label>
+          </ion-item>
           <ion-item [button]="true" [detail]="false" lines="none" (click)="Compartir()" class="popover-item">
             <ion-icon name="people-outline" slot="start"></ion-icon>
             <ion-label>Compartir</ion-label>

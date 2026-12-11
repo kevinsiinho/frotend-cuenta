@@ -657,10 +657,33 @@ convertirNumeroAMes(numero: number): string {
 
         this.ActualizarUltimaVez();
         await this.verificarYCompletarHistorial();
+        await this.abrirBolsilloDesdeQuery();
       }
     } finally {
       await this.cerrarLoading();
     }
+  }
+
+  /** Si se llega con ?bolsilloId=, expande y hace scroll a ese bolsillo. */
+  private async abrirBolsilloDesdeQuery(): Promise<void> {
+    const bolsilloId = this.router.snapshot.queryParamMap.get('bolsilloId');
+    if (!bolsilloId || !this.item.bolsillos?.length) return;
+
+    const index = this.item.bolsillos.findIndex((b) => b.id === bolsilloId);
+    if (index < 0) return;
+
+    this.selectedBolsillo = this.item.bolsillos[index];
+    this.cardStates[index] = true;
+    this.cdr.detectChanges();
+
+    setTimeout(async () => {
+      const el = document.getElementById('item-' + index);
+      if (el && this.ionContent) {
+        const scrollEl = await this.ionContent.getScrollElement();
+        const top = el.offsetTop - 12;
+        scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }, 250);
   }
 
 ActualizarUltimaVez(){
@@ -935,6 +958,16 @@ this.link.navigate(['/editar-tarjeta/',this.id])
 
 }
 
+irAsistenteTarjeta() {
+  if (!this.id) return;
+  this.link.navigate(['/tabs/tab2/asistente/tarjeta', this.id]);
+}
+
+irAsistenteBolsillo(bolsillo: Bolsillo) {
+  if (!bolsillo?.id) return;
+  this.link.navigate(['/tabs/tab2/asistente/bolsillo', bolsillo.id]);
+}
+
 async EditarBolsillo(bolsillo:Bolsillo) {
   const copia = new Bolsillo();
   copia.setValues(bolsillo);
@@ -973,6 +1006,11 @@ async EditarBolsillo(bolsillo:Bolsillo) {
   async openBolsilloMenu(bolsillo: Bolsillo, index: number): Promise<void> {
     if (this.item.estado) return;
     const buttons: any[] = [
+      {
+        text: 'Asistente',
+        icon: 'sparkles-outline',
+        handler: () => this.irAsistenteBolsillo(bolsillo),
+      },
       {
         text: 'Editar bolsillo',
         icon: 'create-outline',

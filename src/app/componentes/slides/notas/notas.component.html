@@ -1,4 +1,4 @@
-<ion-content class="keep-page" [fullscreen]="true">
+<div class="keep-page">
 
   <!-- Barra estilo Keep: "Tomar una nota..." -->
   <div class="keep-composer">
@@ -11,7 +11,7 @@
   </div>
 
   <!-- Masonry Keep -->
-  <div class="keep-grid" *ngIf="notas.length > 0">
+  <div class="keep-grid" *ngIf="notas?.length">
     <article
       class="keep-card"
       *ngFor="let nota of notas"
@@ -42,9 +42,9 @@
           type="button"
           class="keep-action"
           (click)="LinkCompartir(nota.id!)"
-          [title]="nota.compartir.length ? 'Compartida' : 'Compartir'">
-          <ion-icon [name]="nota.compartir.length ? 'people-outline' : 'share-outline'"></ion-icon>
-          <span *ngIf="nota.compartir.length">{{ nota.compartir.length }}</span>
+          [title]="(nota.compartir?.length || 0) ? 'Compartida' : 'Compartir'">
+          <ion-icon [name]="(nota.compartir?.length || 0) ? 'people-outline' : 'share-outline'"></ion-icon>
+          <span *ngIf="nota.compartir?.length">{{ nota.compartir.length }}</span>
         </button>
         <button type="button" class="keep-action danger" (click)="Eliminar(nota.id!)" title="Eliminar">
           <ion-icon name="trash-outline"></ion-icon>
@@ -53,14 +53,14 @@
     </article>
   </div>
 
-  <div class="keep-empty" *ngIf="notas.length === 0">
+  <div class="keep-empty" *ngIf="!notas?.length">
     <div class="keep-empty-bulb">
       <ion-icon name="bulb-outline"></ion-icon>
     </div>
     <p>Las notas que agregues aparecerán aquí</p>
   </div>
 
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="keep-fab">
+  <ion-fab vertical="bottom" horizontal="end" class="keep-fab">
     <ion-fab-button>
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
@@ -237,4 +237,4 @@
     </ng-template>
   </ion-modal>
 
-</ion-content>
+</div>

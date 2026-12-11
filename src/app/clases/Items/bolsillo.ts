@@ -9,6 +9,7 @@ export class Bolsillo {
     Vinicial?:boolean=false
     valor?:number
     creado?:Date
+    ultimaActividad?: Date | string
     idItem!:string
     idCreador!:string
     estado?: boolean
@@ -26,6 +27,8 @@ export class Bolsillo {
       this.Vinicial=item.Vinicial;
       this.valor=item.valor
       this.creado=item.creado
+      // Si el API aún no trae ultimaActividad, usamos creado para no mostrar "Sin fecha"
+      this.ultimaActividad=item.ultimaActividad || item.creado
       this.idItem=item.idItem
       this.idCreador=item.idCreador
       this.estado=item.estado
